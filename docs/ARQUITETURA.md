@@ -511,6 +511,7 @@ Pendências (depois da v1):
 
 - Revisar o suporte a outras versões do Python e do PySide6 se um dia for preciso (QA-12).
 - Quando o DDL voltar ao escopo, decidir entre reproduzir o TerraER e gerar SQL válido (`INVESTIGACOES.md` seção 6).
+- Converter o HaradaER para C++ (Qt 6 e CMake), para ter a mesma base do HaradaMD (decisão do autor, 2026-12-19, ainda sem data). Ganhos esperados: pacotes menores, abertura mais rápida e nenhuma dependência do Python e do PyInstaller; o desempenho não é o motivo. Estimativa: de 4 a 8 semanas com o Claude Code, ou de 3 a 5 meses à mão, com as funcionalidades novas congeladas enquanto durar. Ordem: base com CMake e workflow (copiando o modelo do HaradaMD); núcleo, com o `.xml` gravado byte a byte igual ao do Python e conferido contra os gabaritos do TerraER; interface; Markdown com o md4c no lugar do markdown-it-py (conferir se o desenho do Texto muda), cópia de recuperação, atualizador e passagem da versão em Python para a em C++; pacotes nos três sistemas. A versão em Python continua sendo a publicada até a em C++ passar nos mesmos testes, e a troca sai como 2.0.0. Antes de decidir, um teste de 3 a 5 dias: só a leitura e a gravação do `.xml` em C++, para conferir o ritmo.
 
 ## 13. Numeração das versões (D-12)
 
