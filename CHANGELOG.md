@@ -4,6 +4,31 @@ O que mudou em cada versão do HaradaER. A numeração segue a seção 13 do
 [ARQUITETURA](docs/ARQUITETURA.md): `z` para correções, `y` para funcionalidades novas e `x`
 para mudanças que quebram algo que já funcionava.
 
+## 1.7.1 — 2026-12-19
+
+Segunda revisão pelo guia de interface (`guias-de-interface/GUIA.md`); o código de cada regra
+fica entre parênteses.
+
+### Alterado
+
+- **Avisos de abertura numa faixa dentro da janela** (DIA-05): conexões livres apagadas, textos
+  convertidos e tipos de atributo trocados aparecem no alto do desenho, com Fechar aviso, em vez
+  de caixas com OK. A faixa segue as cores do tema (ACE-01) e é anunciada aos leitores de tela
+  (ACE-02). "Você já tem a versão mais recente" vai para a barra de status.
+- **Trocar tipo, Adicionar vértice, Remover vértice e Endireitar linha em Organizar** (MEN-04):
+  o que só existia no botão direito também está no menu, e funciona pelo teclado.
+- **Busca do Inspetor com Anterior e Próximo** (BUS-03): botões ▲ ▼, Enter, F3 e Shift+F3,
+  com contador ("2 de 5").
+- **Erro ao abrir explica o que fazer** (DIA-04), sem o texto técnico do sistema em inglês.
+- **Conexão com erro ganha um "!"** no meio (ACE-04), além do vermelho; o laranja dos avisos e
+  as cores de erro têm contraste suficiente nos dois temas (ACE-03).
+- **Faixa de ferramentas é uma parada só no Tab** (TEC-04): as setas, Home e End andam entre as
+  ferramentas. A fonte dos nomes acompanha a do sistema (ACE-07).
+- **Inspetor vazio explica o que fazer** (JAN-04).
+- **Menus em inglês em Title Case** (TXT-01).
+- Botões de soltar e fechar dos painéis com 24×24 px (ACE-06); árvores, campos do Propriedades
+  e faixa de ferramentas com nome para leitores de tela (ACE-02).
+
 ## 1.7.0 — 2026-12-19
 
 Ajustes do guia de interface próprio (`guias-de-interface/GUIA.md`); o código de cada regra

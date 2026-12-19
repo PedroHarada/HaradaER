@@ -38,6 +38,10 @@ inglês e em espanhol. Depois de aberto, o manual completo está em **Ajuda › 
   passam, mas o uso real ainda está começando: avise se algo estranho acontecer.
 - O pacote do macOS é gerado e testado no macOS 15. Ele deve abrir no macOS 14, mas isso não é
   mais conferido automaticamente.
+- **Novo na 1.7.1:** os avisos ao abrir um arquivo aparecem numa faixa dentro da janela, sem
+  caixas com OK; Trocar tipo e as ações de vértice também estão no menu Organizar; a busca do
+  Inspetor tem Anterior e Próximo (F3 e Shift+F3); a conexão com erro ganha um "!"; e o
+  teclado anda na faixa de ferramentas com as setas.
 - **Novo na 1.7.0 — interface revista** pelo guia de interface do autor: o idioma troca na hora,
   sem fechar o programa; o que não se aplica à seleção fica cinza nos menus; as setas do
   teclado movem a seleção (Shift: 10 por vez); Exportar fica cinza com o desenho vazio; os
@@ -110,6 +114,10 @@ manual is in **Help › HaradaER Handbook** (F1).
   but real use is just starting: let us know if anything odd happens.
 - The macOS package is built and tested on macOS 15. It should open on macOS 14, but that is no
   longer checked automatically.
+- **New in 1.7.1:** notices when opening a file appear in a bar inside the window, without OK
+  boxes; Change Type and the vertex actions are also in the Arrange menu; the Inspector search
+  has Previous and Next (F3 and Shift+F3); a connection with an error gets a "!"; and the
+  keyboard moves through the tool strip with the arrow keys.
 - **New in 1.7.0 — reviewed interface** following the author's interface guide: the language
   changes right away, without closing the program; what doesn't apply to the selection is greyed
   out in the menus; the arrow keys move the selection (Shift: 10 at a time); Export is greyed out
