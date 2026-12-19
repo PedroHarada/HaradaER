@@ -55,7 +55,7 @@ class ObjectInspector(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self.search = QLineEdit()
-        self.search.setPlaceholderText(_("Localizar elemento ou texto"))
+        self.search.setPlaceholderText(_("Nome de um elemento ou texto"))
         self.search.setAccessibleName(_("Localizar no modelo"))  # ACE-02
         self.search.setClearButtonEnabled(True)
         clear_on_escape(self.search)
@@ -69,6 +69,10 @@ class ObjectInspector(QWidget):
         self.status = QLabel()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(4, 4, 4, 4)
+        # Rótulo que fica à vista: o texto de exemplo some ao digitar (TXT-05)
+        self.search_label = QLabel(_("Localizar no modelo"))
+        self.search_label.setBuddy(self.search)
+        layout.addWidget(self.search_label)
         layout.addWidget(self.search)
         layout.addWidget(self.tree)
         layout.addWidget(self.status)

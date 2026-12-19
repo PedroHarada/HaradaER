@@ -820,9 +820,34 @@ class DiagramView(QGraphicsView):
         if event.key() == Qt.Key.Key_Escape:
             self.set_tool(SELECT)
             return
+        if self._move_by_arrow(event):
+            return
         if self.quick_edit and self._quick_key(event):
             return
         super().keyPressEvent(event)
+
+    _ARROWS = {
+        Qt.Key.Key_Left: (-1, 0),
+        Qt.Key.Key_Right: (1, 0),
+        Qt.Key.Key_Up: (0, -1),
+        Qt.Key.Key_Down: (0, 1),
+    }
+
+    def _move_by_arrow(self, event: QKeyEvent) -> bool:
+        """Setas movem a seleção (TEC-04: posicionar sem o mouse): 1 unidade, ou 10 com Shift
+        ou com a grade ligada. Sem seleção, as setas rolam o desenho, como antes."""
+        direcao = self._ARROWS.get(Qt.Key(event.key()))
+        if direcao is None or self.editor is None:
+            return False
+        modificadores = event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier
+        if modificadores & ~Qt.KeyboardModifier.ShiftModifier:
+            return False
+        figuras = self._scene.selected_figures()
+        if not figuras:
+            return False
+        passo = 10 if (modificadores or self.grid) else 1
+        self.editor.move(figuras, direcao[0] * passo, direcao[1] * passo)
+        return True
 
     def _quick_key(self, event: QKeyEvent) -> bool:
         """Os atalhos de uma tecla. Só com Shift ou sem modificador: Ctrl e Alt ficam para os

@@ -44,7 +44,7 @@ def test_janela_em_ingles(qtbot):
     qtbot.addWidget(janela)
     assert _menus(janela) == ["&File", "&Edit", "Arran&ge", "&View", "&Settings", "&Help"]
     assert janela.report_action.text() == "&Report a problem…"
-    assert janela.windowTitle() == "Untitled[*] - HaradaER"
+    assert janela.windowTitle() == "Untitled[*] — HaradaER"
     assert janela.action_save.text() == "&Save"
     assert janela.inspector_dock.windowTitle() == "Object inspector"
     assert janela.messages.status.text() == "No problems in the model."

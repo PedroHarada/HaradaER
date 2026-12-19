@@ -9,6 +9,13 @@ para mudanças que quebram algo que já funcionava.
 Ajustes do guia de interface próprio (`guias-de-interface/GUIA.md`); o código de cada regra
 fica entre parênteses.
 
+### Adicionado
+
+- **Setas do teclado movem a seleção** (TEC-04): 1 unidade por toque, ou 10 com Shift ou com a
+  grade ligada; cada toque se desfaz com Ctrl+Z. Sem seleção, as setas rolam o desenho, como
+  antes. Por ser uma funcionalidade nova, esta branch passa a ser `y` (1.7.0) ao entrar na
+  `main`.
+
 ### Alterado
 
 - **O idioma troca na hora** (CFG-01): escolher outro idioma em Configurações › Preferências
@@ -24,6 +31,13 @@ fica entre parênteses.
 
 ### Corrigido
 
+- Exportar desenho e Copiar como imagem ficam cinza com o desenho vazio, em vez de avisar
+  depois (PRI-05).
+- A busca do Inspetor tem rótulo à vista, "Localizar no modelo"; o texto de exemplo dentro do
+  campo passa a ser "Nome de um elemento ou texto" (TXT-05).
+- O título da janela usa travessão: `modelo.xml — HaradaER` (JAN-01).
+- Depois de trocar o idioma, a dica das ferramentas continua mostrando a tecla da Edição
+  rápida (TEC-06).
 - Os itens dos painéis em Exibir (Inspetor de objetos, Propriedades, Mensagens) ganharam letra
   de acesso nos três idiomas (TEC-03).
 - Leitores de tela (ACE-02, ICO-03): as setas da faixa de ferramentas e os botões de soltar e

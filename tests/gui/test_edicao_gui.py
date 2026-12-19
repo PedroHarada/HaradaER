@@ -217,7 +217,7 @@ def test_salvar_grava_um_arquivo_que_abre_de_volta_igual(janela, tmp_path, monke
     assert [f.tag for f in relido.figures] == ["ent", "atr", "lcaf"]
     assert [f.name for f in relido.figures[:2]] == ["Aluno", "nome"]
     assert io.dumps(relido) == io.dumps(janela.editor.document)
-    assert janela.windowTitle() == "modelo.xml[*] - HaradaER"
+    assert janela.windowTitle() == "modelo.xml[*] — HaradaER"
 
 
 def test_salvar_como_acrescenta_a_extensao(janela, tmp_path, monkeypatch):

@@ -119,7 +119,7 @@ EN: dict[str, str] = {
     "Atributos sem dono": "Attributes without owner",
     "Outros": "Others",
     "Conexões": "Connections",
-    "Localizar elemento ou texto": "Find element or text",
+    "Nome de um elemento ou texto": "Name of an element or text",
     "Nome": "Name",
     "Tipo": "Kind",
     "Nada encontrado": "Nothing found",

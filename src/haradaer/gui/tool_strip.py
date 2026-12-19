@@ -86,8 +86,8 @@ class ToolStrip(QWidget):
         botao = QToolButton()
         botao.setDefaultAction(acao)
         # O texto embaixo do ícone é abreviado ("Ent. fraca"): o leitor de tela lê o nome
-        # completo, que é o da dica (ACE-02)
-        botao.setAccessibleName(acao.toolTip())
+        # completo (ACE-02), o da barra de status, sem a tecla da Edição rápida
+        botao.setAccessibleName(acao.statusTip() or acao.toolTip())
         botao.setIconSize(ICON_SIZE)
         botao.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
         botao.setAutoRaise(True)
@@ -98,9 +98,9 @@ class ToolStrip(QWidget):
         return botao
 
     def refresh_names(self) -> None:
-        """Depois de trocar o idioma: o nome para leitores de tela segue a dica."""
+        """Depois de trocar o idioma: o nome para leitores de tela segue o nome completo."""
         for acao, botao in self._botoes.items():
-            botao.setAccessibleName(acao.toolTip())
+            botao.setAccessibleName(acao.statusTip() or acao.toolTip())
 
     def add_separator(self) -> None:
         linha = QFrame()

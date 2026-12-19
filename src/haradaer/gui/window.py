@@ -1075,7 +1075,11 @@ class DocumentWindow(QMainWindow):
         self.align_menu.setEnabled(varios)
         for acao in self.align_actions.values():
             acao.setEnabled(varios)
-        self.action_select_all.setEnabled(bool(self._editor.document.figures))
+        tem_desenho = bool(self._editor.document.figures)
+        self.action_select_all.setEnabled(tem_desenho)
+        # Exportar um desenho vazio não tem o que gravar: cinza em vez de avisar (PRI-05)
+        self.action_export.setEnabled(tem_desenho)
+        self.action_copy_image.setEnabled(tem_desenho)
         self._update_paste_action()
 
     def _update_paste_action(self) -> None:
@@ -1264,6 +1268,7 @@ class DocumentWindow(QMainWindow):
             acao.setText(_(curto))
             acao.setToolTip(_(texto))
             acao.setStatusTip(_(texto))
+        self._quick_edit_toggled(self.action_quick_edit.isChecked())  # a tecla na dica
         self.tool_strip.refresh_names()
         if self._manual is not None:
             self._manual.show_language(language())
@@ -1378,7 +1383,7 @@ class DocumentWindow(QMainWindow):
 
     def _update_title(self) -> None:
         nome = self.path.name if self.path else _(UNTITLED)
-        self.setWindowTitle(f"{nome}[*] - {TITLE}")
+        self.setWindowTitle(f"{nome}[*] — {TITLE}")  # JAN-01
         self.setWindowModified(self._editor.history.is_dirty)
 
     def _show_zoom(self, zoom: float) -> None:

@@ -155,3 +155,62 @@ def test_ace02_ferramenta_lida_pelo_nome_completo(janela):
 def test_ace02_campos_com_nome(janela):
     assert janela._zoom_field.accessibleName()
     assert janela.inspector.search.accessibleName()
+
+
+def test_txt05_busca_do_inspetor_com_rotulo_visivel(janela):
+    janela.show()
+    rotulo = janela.inspector.search_label
+    assert rotulo.isVisible() and rotulo.buddy() is janela.inspector.search
+
+
+def test_tec06_dica_da_ferramenta_mostra_a_tecla_com_a_edicao_rapida(janela):
+    acao = janela._tool_actions[next(t for t in janela._tool_actions if t.tag == "ent")]
+    janela.action_quick_edit.setChecked(True)
+    assert acao.toolTip() == "Entidade (E)"
+    janela._language_chosen("en")
+    try:
+        assert acao.toolTip() == "Entity (E)"  # continua depois de trocar o idioma
+    finally:
+        janela._language_chosen("pt")
+        janela.action_quick_edit.setChecked(False)
+
+
+def test_tec04_setas_movem_a_selecao(janela, qtbot):
+    from PySide6.QtCore import Qt
+
+    no = janela._editor.create("ent", 0, 0)
+    janela.diagram_scene.select_only(no)
+    from haradaer.core.geometry import node_rect
+
+    x, y, _w, _h = node_rect(no)
+    qtbot.keyClick(janela.view, Qt.Key.Key_Right)
+    qtbot.keyClick(janela.view, Qt.Key.Key_Down, Qt.KeyboardModifier.ShiftModifier)
+    assert node_rect(no)[:2] == (x + 1, y + 10)
+    janela._editor.history.undo()
+    assert node_rect(no)[:2] == (x + 1, y)
+
+
+def test_pri05_exportar_cinza_com_o_desenho_vazio(janela):
+    assert not janela.action_export.isEnabled() and not janela.action_copy_image.isEnabled()
+    janela._editor.create("ent", 0, 0)
+    assert janela.action_export.isEnabled() and janela.action_copy_image.isEnabled()
+
+
+def test_jan02_janela_fora_da_tela_volta_para_a_tela(qtbot):
+    """Monitor desligado: a posição gravada fica fora da tela, e a janela volta para dentro."""
+    from PySide6.QtCore import QRect
+
+    from haradaer.gui.settings import save_window_layout
+
+    longe = DocumentWindow()
+    qtbot.addWidget(longe)
+    longe.setGeometry(QRect(5000, 4000, 600, 400))
+    save_window_layout(longe.saveGeometry(), longe.saveState())
+    janela = DocumentWindow()
+    qtbot.addWidget(janela)
+    tela = janela.screen().availableGeometry()
+    assert tela.intersects(janela.frameGeometry())
+
+
+def test_jan01_titulo_com_travessao(janela):
+    assert janela.windowTitle() == "Sem título[*] — HaradaER"
