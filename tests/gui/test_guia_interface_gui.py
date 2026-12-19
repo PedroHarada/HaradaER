@@ -572,7 +572,8 @@ def test_jan06_titulo_das_caixas_cabe_inteiro(qtbot, idioma):
             caixa.setWindowTitle(_(chave))
             caixa.setText("OK")
             caixa.show()
-            assert caixa.width() >= title_width(caixa.windowTitle()), caixa.windowTitle()
+            if caixa.windowTitle():  # no macOS a caixa de mensagem não tem título: nada a cortar
+                assert caixa.width() >= title_width(caixa.windowTitle()), caixa.windowTitle()
             caixa.close()
     finally:
         set_language("pt")
@@ -584,5 +585,6 @@ def test_jan06_dialogos_do_programa_com_titulo_inteiro(janela):
     janela.show()
     for dialogo in (janela.show_about(), janela.show_preferences(), janela.show_shortcuts()):
         dialogo.show()
-        assert dialogo.width() >= title_width(dialogo.windowTitle()), dialogo.windowTitle()
+        if dialogo.windowTitle():  # no macOS a caixa Sobre não tem título
+            assert dialogo.width() >= title_width(dialogo.windowTitle()), dialogo.windowTitle()
         dialogo.close()
