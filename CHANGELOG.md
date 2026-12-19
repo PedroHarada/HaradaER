@@ -4,6 +4,15 @@ O que mudou em cada versão do HaradaER. A numeração segue a seção 13 do
 [ARQUITETURA](docs/ARQUITETURA.md): `z` para correções, `y` para funcionalidades novas e `x`
 para mudanças que quebram algo que já funcionava.
 
+## 1.7.3 — 2026-12-19
+
+### Corrigido
+
+- **Mensagens da barra de status acessíveis** (DIA-05, ACE-02): as que somem sozinhas ("Salvo
+  em …", "Exportado para …", "Você já tem a versão mais recente") ficam pelo menos 5 segundos,
+  mais se o texto for longo, e são anunciadas ao leitor de tela. As dicas fixas não são
+  anunciadas, para não virar ruído.
+
 ## 1.7.2 — 2026-12-19
 
 Conferência pela versão 1.1 do guia de interface; o código de cada regra fica entre parênteses.
