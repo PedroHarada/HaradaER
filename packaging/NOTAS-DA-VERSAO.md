@@ -38,6 +38,11 @@ inglês e em espanhol. Depois de aberto, o manual completo está em **Ajuda › 
   passam, mas o uso real ainda está começando: avise se algo estranho acontecer.
 - O pacote do macOS é gerado e testado no macOS 15. Ele deve abrir no macOS 14, mas isso não é
   mais conferido automaticamente.
+- **Novo na 1.7.0 — interface revista** pelo guia de interface do autor: o idioma troca na hora,
+  sem fechar o programa; o que não se aplica à seleção fica cinza nos menus; as setas do
+  teclado movem a seleção (Shift: 10 por vez); Exportar fica cinza com o desenho vazio; os
+  painéis em Exibir têm letra de acesso; e os leitores de tela leem nomes completos e no
+  idioma escolhido.
 - **Novo na 1.6.0 — cópia de recuperação:** enquanto há alterações não salvas, o programa guarda
   uma cópia a cada minuto, fora do seu arquivo. Se ele fechar de repente, na próxima vez que
   abrir oferece recuperar as alterações. O intervalo fica em
@@ -105,6 +110,11 @@ manual is in **Help › HaradaER Handbook** (F1).
   but real use is just starting: let us know if anything odd happens.
 - The macOS package is built and tested on macOS 15. It should open on macOS 14, but that is no
   longer checked automatically.
+- **New in 1.7.0 — reviewed interface** following the author's interface guide: the language
+  changes right away, without closing the program; what doesn't apply to the selection is greyed
+  out in the menus; the arrow keys move the selection (Shift: 10 at a time); Export is greyed out
+  when the drawing is empty; the panels in View have access keys; and screen readers read full
+  names in the chosen language.
 - **New in 1.6.0 — recovery copy:** while there are unsaved changes, the program keeps a copy
   every minute, outside your file. If it closes unexpectedly, the next time it opens it offers
   to recover the changes. The interval is in **Settings › Preferences › Recovery copy**.

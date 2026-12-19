@@ -271,6 +271,7 @@ attribute makes it a key).
 | Zoom | `Pinch` `or Ctrl + mouse wheel` |
 | Scroll the drawing | `Two fingers` `or the mouse wheel` |
 | Pan the drawing | `Middle button and drag` |
+| Move the selection | `Arrow keys` `or Shift + arrows for 10` |
 | Keep the tool after creating | `Shift + click` |
 | Edit the name | `Double-click the element` |
 | New bend on the connection | `Double-click the line` |

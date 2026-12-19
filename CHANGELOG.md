@@ -4,7 +4,7 @@ O que mudou em cada versão do HaradaER. A numeração segue a seção 13 do
 [ARQUITETURA](docs/ARQUITETURA.md): `z` para correções, `y` para funcionalidades novas e `x`
 para mudanças que quebram algo que já funcionava.
 
-## Ainda não lançada (branch `nova-interface`)
+## 1.7.0 — 2026-12-19
 
 Ajustes do guia de interface próprio (`guias-de-interface/GUIA.md`); o código de cada regra
 fica entre parênteses.
@@ -13,8 +13,7 @@ fica entre parênteses.
 
 - **Setas do teclado movem a seleção** (TEC-04): 1 unidade por toque, ou 10 com Shift ou com a
   grade ligada; cada toque se desfaz com Ctrl+Z. Sem seleção, as setas rolam o desenho, como
-  antes. Por ser uma funcionalidade nova, esta branch passa a ser `y` (1.7.0) ao entrar na
-  `main`.
+  antes.
 
 ### Alterado
 

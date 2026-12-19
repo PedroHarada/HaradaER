@@ -274,6 +274,7 @@ exemplo, A num atributo o faz virar chave).
 | Zoom | `Pinça` `ou Ctrl + roda do mouse` |
 | Rolar o desenho | `Dois dedos` `ou a roda do mouse` |
 | Mover o desenho | `Botão do meio e arrastar` |
+| Mover a seleção | `Setas` `ou Shift + setas para 10` |
 | Manter a ferramenta depois de criar | `Shift + clique` |
 | Editar o nome | `Duplo clique no elemento` |
 | Novo vértice na conexão | `Duplo clique na linha` |

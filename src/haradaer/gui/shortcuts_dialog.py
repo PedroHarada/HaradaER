@@ -30,6 +30,7 @@ MOUSE: list[tuple[str, str]] = [
     (N_("Zoom"), N_("Pinça, ou Ctrl + roda do mouse")),
     (N_("Rolar o desenho"), N_("Dois dedos, ou a roda do mouse")),
     (N_("Mover o desenho"), N_("Botão do meio e arrastar")),
+    (N_("Mover a seleção"), N_("Setas, ou Shift + setas para 10")),
     (N_("Manter a ferramenta depois de criar"), N_("Shift + clique")),
     (N_("Editar o nome"), N_("Duplo clique no elemento")),
     (N_("Novo vértice na conexão"), N_("Duplo clique na linha")),

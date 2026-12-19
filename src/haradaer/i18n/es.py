@@ -407,6 +407,8 @@ ES: dict[str, str] = {
     "Pinça, ou Ctrl + roda do mouse": "Pellizcar, o Ctrl + rueda del ratón",
     "Rolar o desenho": "Desplazar el dibujo",
     "Dois dedos, ou a roda do mouse": "Dos dedos, o la rueda del ratón",
+    "Mover a seleção": "Mover la selección",
+    "Setas, ou Shift + setas para 10": "Flechas, o Shift + flechas para 10",
     "Mover o desenho": "Mover el dibujo",
     "Botão do meio e arrastar": "Botón central y arrastrar",
     "Manter a ferramenta depois de criar": "Mantener la herramienta después de crear",

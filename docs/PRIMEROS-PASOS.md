@@ -277,6 +277,7 @@ estado o **Configuración › Edición rápida**). Con Seleccionar activo y un e
 | Zoom | `Pellizcar` `o Ctrl + rueda del ratón` |
 | Desplazar el dibujo | `Dos dedos` `o la rueda del ratón` |
 | Mover el dibujo | `Botón central y arrastrar` |
+| Mover la selección | `Flechas` `o Shift + flechas para 10` |
 | Mantener la herramienta después de crear | `Mayús + clic` |
 | Editar el nombre | `Doble clic en el elemento` |
 | Nuevo vértice en la conexión | `Doble clic en la línea` |

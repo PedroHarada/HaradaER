@@ -409,6 +409,8 @@ EN: dict[str, str] = {
     "Pinça, ou Ctrl + roda do mouse": "Pinch, or Ctrl + mouse wheel",
     "Rolar o desenho": "Scroll the drawing",
     "Dois dedos, ou a roda do mouse": "Two fingers, or the mouse wheel",
+    "Mover a seleção": "Move the selection",
+    "Setas, ou Shift + setas para 10": "Arrow keys, or Shift + arrows for 10",
     "Mover o desenho": "Pan the drawing",
     "Botão do meio e arrastar": "Middle button and drag",
     "Manter a ferramenta depois de criar": "Keep the tool after creating",
