@@ -1268,7 +1268,8 @@ class DocumentWindow(QMainWindow):
             acao.setText(_(curto))
             acao.setToolTip(_(texto))
             acao.setStatusTip(_(texto))
-        self._quick_edit_toggled(self.action_quick_edit.isChecked())  # a tecla na dica
+        # a tecla na dica, sem gravar nada: outra janela pode ter a Edição rápida diferente
+        self._tool_tips(self.action_quick_edit.isChecked())
         self.tool_strip.refresh_names()
         if self._manual is not None:
             self._manual.show_language(language())
@@ -1320,6 +1321,10 @@ class DocumentWindow(QMainWindow):
     def _quick_edit_toggled(self, ligado: bool) -> None:
         set_quick_edit_enabled(ligado)  # lembrado para as próximas janelas e sessões
         self.view.quick_edit = ligado
+        self._tool_tips(ligado)
+
+    def _tool_tips(self, ligado: bool) -> None:
+        """A dica de cada ferramenta, com a tecla da Edição rápida quando ela está ligada."""
         for tool, acao in self._tool_actions.items():
             tecla = key_of(tool)
             dica = acao.statusTip()
