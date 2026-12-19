@@ -92,7 +92,7 @@ class UpdateChecker(QObject):
             texto = _("Você já tem a versão mais recente ({atual}).").format(atual=atual)
             barra = getattr(pai, "statusBar", None)
             if barra is not None:
-                barra().showMessage(texto, 6000)  # rotina: sem caixa com OK (DIA-05)
+                barra().showMessage(texto, 6000)  # rotina: sem caixa, anunciada (DIA-05)
             else:
                 QMessageBox.information(pai, _("Atualizações"), texto)
         elif manual:

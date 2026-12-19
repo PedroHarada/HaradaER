@@ -588,3 +588,19 @@ def test_jan06_dialogos_do_programa_com_titulo_inteiro(janela):
         if dialogo.windowTitle():  # no macOS a caixa Sobre não tem título
             assert dialogo.width() >= title_width(dialogo.windowTitle()), dialogo.windowTitle()
         dialogo.close()
+
+
+def test_dia05_mensagem_passageira_fica_5_segundos_e_e_anunciada(janela, monkeypatch):
+    from PySide6.QtGui import QAccessible
+
+    from haradaer.gui.status_bar import message_time
+
+    assert message_time("Salvo", 3000) == 5000
+    assert message_time("x" * 200, 4000) > 5000  # texto longo fica mais
+    assert message_time("Liga: entidade", 0) == 0  # dica fixa continua fixa
+    eventos = []
+    monkeypatch.setattr(QAccessible, "updateAccessibility", lambda e: eventos.append(e.type()))
+    janela.statusBar().showMessage("Desenho copiado como imagem.", 4000)
+    assert eventos == [QAccessible.Event.Alert]
+    janela.statusBar().showMessage("Liga: Entidade ↔ Relacionamento")  # dica fixa: sem anúncio
+    assert eventos == [QAccessible.Event.Alert]

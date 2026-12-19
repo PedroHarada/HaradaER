@@ -89,6 +89,7 @@ from haradaer.gui.settings import (
 )
 from haradaer.gui.shortcuts import FAMILIES, key_of, next_tool, position
 from haradaer.gui.shortcuts_dialog import MANUALS, ShortcutsDialog
+from haradaer.gui.status_bar import StatusBar
 from haradaer.gui.theme import apply_theme, available_themes, current_theme, theme_named
 from haradaer.gui.theme import manager as theme_manager
 from haradaer.gui.tool_icons import (
@@ -195,6 +196,7 @@ class DocumentWindow(QMainWindow):
     def __init__(self, recent: RecentFiles | None = None) -> None:
         super().__init__()
         install_title_fitter()  # também quando a janela nasce sem o app.main (testes)
+        self.setStatusBar(StatusBar())  # mensagens passageiras de 5 s e anunciadas (DIA-05)
         self.path: Path | None = None
         self.recent = recent if recent is not None else RecentFiles()
         self._last_paste: str | None = None
