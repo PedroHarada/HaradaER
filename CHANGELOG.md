@@ -4,6 +4,22 @@ O que mudou em cada versão do HaradaER. A numeração segue a seção 13 do
 [ARQUITETURA](docs/ARQUITETURA.md): `z` para correções, `y` para funcionalidades novas e `x`
 para mudanças que quebram algo que já funcionava.
 
+## 1.7.2 — 2026-12-19
+
+Conferência pela versão 1.1 do guia de interface; o código de cada regra fica entre parênteses.
+
+### Corrigido
+
+- **Título inteiro nos diálogos** (JAN-06): caixas com texto curto e título longo cortavam o
+  título (ex.: "About Hara…"); agora toda caixa e diálogo se alarga até o título caber.
+- **Alças mais fáceis de pegar** (EDI-02): as alças de redimensionar e de vértice aceitam o
+  clique numa área de 24 px na tela, em qualquer zoom; onde as áreas se cruzam, vale a mais perto.
+- **Grade lembrada** (EDI-03): Exibir › Grade fica como foi deixada ao fechar e abrir.
+- **Prévias com contraste no tema escuro** (COR-04): a linha ao ligar uma conexão, a caixa ao
+  criar um Texto e o vermelho de conexão inválida ficam visíveis sobre o fundo escuro.
+- Nomes para leitores de tela na área de desenho, nas abas dos painéis e nos campos de
+  Preferências, Atalhos e Manual (ACE-02).
+
 ## 1.7.1 — 2026-12-19
 
 Segunda revisão pelo guia de interface (`guias-de-interface/GUIA.md`); o código de cada regra
