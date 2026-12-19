@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from haradaer.gui.qt_utils import clear_on_escape
+from haradaer.gui.qt_utils import clear_on_escape, fit_dialog
 from haradaer.gui.shortcuts import FAMILIES
 from haradaer.i18n import N_, _
 
@@ -152,7 +152,6 @@ class ShortcutsDialog(QDialog):
     def __init__(self, parent: QWidget, barra: QMenuBar, nome_da_ferramenta, extras=()) -> None:
         super().__init__(parent)
         self.setWindowTitle(_("Atalhos do teclado"))
-        self.resize(560, 600)
         self.search = QLineEdit()
         self.search.setPlaceholderText(_("Buscar atalho"))
         self.search.setAccessibleName(_("Buscar atalho"))  # ACE-02
@@ -176,6 +175,21 @@ class ShortcutsDialog(QDialog):
         self._rows = all_rows(barra, nome_da_ferramenta, extras)
         self.search.textChanged.connect(self._fill)
         self._fill("")
+        fit_dialog(self, 560, 600, conteudo=self._table_width())  # cresce com a fonte (ACE-07)
+
+    def _table_width(self) -> int:
+        """Largura para ler nomes e atalhos inteiros, sem reticências."""
+        t = self.table
+        margens = self.layout().contentsMargins()
+        return (
+            t.sizeHintForColumn(0)
+            + t.sizeHintForColumn(1)
+            + t.verticalScrollBar().sizeHint().width()
+            + 2 * t.frameWidth()
+            + margens.left()
+            + margens.right()
+            + 24  # folga entre as colunas
+        )
 
     def reload(self) -> None:
         """Lê os atalhos de novo dos menus (depois de trocar o idioma, CFG-01)."""

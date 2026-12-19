@@ -610,7 +610,7 @@ cada conferência:
 
 | O que conferir | Regra | Última conferência |
 |---|---|---|
-| Uso real com leitor de tela (Orca no Linux, NVDA no Windows, VoiceOver no macOS): menus, faixa de ferramentas, painéis, faixa de aviso | `ACE-02` | ainda não feita |
-| Fonte do sistema em 200%: nada cortado nem sobreposto | `ACE-07` | ainda não feita |
-| Tema de alto contraste do sistema, com o tema `Sistema` | `ACE-01`, `COR-01` | ainda não feita |
+| Uso real com leitor de tela (Orca no Linux, NVDA no Windows, VoiceOver no macOS): menus, faixa de ferramentas, painéis, faixa de aviso | `ACE-02` | 2026-12-19, 1.7.3, Linux: árvore AT-SPI lida (196 controles, só peças internas do Qt sem nome); falta ouvir o leitor |
+| Fonte do sistema em 200%: nada cortado nem sobreposto | `ACE-07` | 2026-12-19, 1.7.3, Linux: Preferências e Atalhos cortavam; corrigido (crescem com a fonte) |
+| Tema de alto contraste do sistema, com o tema `Sistema` | `ACE-01`, `COR-01` | 2026-12-19, 1.7.3, Linux, paleta preta, branca e amarela: legível; texto de apoio das Preferências estava em 1,6:1, corrigido |
 | Mesma aparência e mesmos menus em Linux, Windows e macOS | `PRE-02` | ainda não feita |

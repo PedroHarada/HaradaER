@@ -4,6 +4,17 @@ O que mudou em cada versão do HaradaER. A numeração segue a seção 13 do
 [ARQUITETURA](docs/ARQUITETURA.md): `z` para correções, `y` para funcionalidades novas e `x`
 para mudanças que quebram algo que já funcionava.
 
+## 1.7.4 — 2026-12-19
+
+Conferência à mão do guia de interface (VER-03) no Linux.
+
+### Corrigido
+
+- **Texto de apoio das Preferências legível** (COR-01): usava o cinza de desabilitado do Qt,
+  com contraste de 1,6:1 no tema claro. Agora fica em pelo menos 4,5:1 e segue o tema.
+- **Preferências e Atalhos do teclado crescem com a fonte** (ACE-07): com a fonte do sistema em
+  200%, os textos de apoio e os nomes dos atalhos não ficam mais cortados.
+
 ## 1.7.3 — 2026-12-19
 
 ### Corrigido

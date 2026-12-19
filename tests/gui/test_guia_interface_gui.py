@@ -604,3 +604,60 @@ def test_dia05_mensagem_passageira_fica_5_segundos_e_e_anunciada(janela, monkeyp
     assert eventos == [QAccessible.Event.Alert]
     janela.statusBar().showMessage("Liga: Entidade ↔ Relacionamento")  # dica fixa: sem anúncio
     assert eventos == [QAccessible.Event.Alert]
+
+
+@pytest.mark.parametrize("nome", ["claro", "escuro"])
+def test_cor01_texto_de_apoio_das_preferencias_legivel(janela, nome):
+    """O texto de apoio não usa o cinza de desabilitado (1,6:1 no tema claro): fica em 4,5:1."""
+    from PySide6.QtGui import QPalette
+    from PySide6.QtWidgets import QApplication
+
+    from haradaer.gui import theme
+    from haradaer.gui.notice import contrast
+    from haradaer.gui.qt_utils import HintLabel
+
+    theme.apply_theme(theme.theme_named(nome), save=False)
+    try:
+        dialogo = janela.show_preferences()
+        dicas = dialogo.findChildren(HintLabel)
+        assert len(dicas) == 3
+        fundo = QApplication.palette().color(QPalette.ColorRole.Window)
+        for dica in dicas:
+            assert dica.isEnabled()
+            cor = dica.palette().color(QPalette.ColorRole.WindowText)
+            assert contrast(cor, fundo) >= 4.5, dica.text()
+        dialogo.close()
+    finally:
+        theme.apply_theme(theme.LIGHT, save=False)
+
+
+def test_ace07_dialogos_crescem_com_a_fonte_em_200(janela):
+    """Com a fonte dobrada, Preferências e Atalhos abrem maiores e sem cortar o conteúdo."""
+    from PySide6.QtGui import QFont
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance()
+    normal = app.font()
+    try:
+        tamanhos = {}
+        for escala in (1, 2):
+            fonte = QFont(normal)
+            fonte.setPointSizeF(normal.pointSizeF() * escala)
+            app.setFont(fonte)
+            preferencias = janela.show_preferences()
+            atalhos = janela.show_shortcuts()
+            for d in (preferencias, atalhos):
+                assert d.height() >= d.layout().totalHeightForWidth(d.width()) or (
+                    d.height() >= d.minimumSizeHint().height()
+                )
+            assert atalhos.width() >= atalhos._table_width() or atalhos.width() >= (
+                atalhos.screen().availableGeometry().width() - 40
+            )
+            limite = atalhos.screen().availableGeometry().width() - 40
+            tamanhos[escala] = (preferencias.width(), atalhos.width())
+            preferencias.close()
+            atalhos.close()
+        assert tamanhos[2][0] > tamanhos[1][0]
+        assert tamanhos[2][1] > tamanhos[1][1] or tamanhos[2][1] == limite  # não passa da tela
+    finally:
+        app.setFont(normal)

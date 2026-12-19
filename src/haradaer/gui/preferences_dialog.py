@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 import haradaer
+from haradaer.gui.qt_utils import HintLabel, fit_dialog
 from haradaer.gui.settings import (
     RECOVERY_DEFAULT,
     RECOVERY_MAX,
@@ -60,10 +61,7 @@ def _grupo(titulo: str, *widgets: QWidget) -> QGroupBox:
 
 
 def _dica(texto: str) -> QLabel:
-    rotulo = QLabel(texto)
-    rotulo.setWordWrap(True)
-    rotulo.setEnabled(False)  # cinza, como texto de apoio
-    return rotulo
+    return HintLabel(texto)  # cinza legível, não o desabilitado do Qt (COR-01)
 
 
 def _linha(*widgets: QWidget) -> QWidget:
@@ -167,7 +165,7 @@ class PreferencesDialog(QDialog):
         layout.addStretch(1)
         layout.addWidget(self.confirm_row)
         layout.addWidget(botoes)
-        self.resize(460, 380)
+        fit_dialog(self, 460, 380)  # cresce com a fonte (ACE-07)
 
     def _recovery_changed(self, minutos: int) -> None:
         set_recovery_interval(minutos)

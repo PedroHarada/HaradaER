@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QObject, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetricsF
-from PySide6.QtWidgets import QLineEdit
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPalette
+from PySide6.QtWidgets import QApplication, QLabel, QLineEdit
 
 from haradaer.core.appearance import FontSpec
 from haradaer.core.appearance.style import RGBA
@@ -134,3 +134,68 @@ def install_title_fitter() -> None:
     if _fitter is None and app is not None:
         _fitter = _TitleFitter(app)
         app.installEventFilter(_fitter)
+
+
+# --------------------------------------------------------------------------- texto de apoio
+
+HINT_MIN_CONTRAST = 4.5  # texto comum (TXT-05, COR-01)
+
+
+def hint_color(paleta) -> QColor:
+    """Cinza do texto de apoio: mais apagado que o texto, mas com 4,5:1 sobre o fundo.
+
+    O texto desabilitado do Qt fica em 1,6:1 no tema claro e não serve para ser lido."""
+    from haradaer.gui.notice import contrast
+
+    fundo = paleta.color(QPalette.ColorRole.Window)
+    texto = paleta.color(QPalette.ColorRole.WindowText)
+    quanto = 0.6  # parte do texto na mistura
+    while True:
+        cor = QColor(
+            round(texto.red() * quanto + fundo.red() * (1 - quanto)),
+            round(texto.green() * quanto + fundo.green() * (1 - quanto)),
+            round(texto.blue() * quanto + fundo.blue() * (1 - quanto)),
+        )
+        if quanto >= 1.0 or contrast(cor, fundo) >= HINT_MIN_CONTRAST:
+            return cor
+        quanto = min(1.0, quanto + 0.05)
+
+
+class HintLabel(QLabel):
+    """Texto de apoio com quebra de linha, num cinza legível que segue o tema."""
+
+    def __init__(self, texto: str = "", parent=None) -> None:
+        super().__init__(texto, parent)
+        self.setWordWrap(True)
+        self._apply()
+
+    def _apply(self) -> None:
+        paleta = self.palette()
+        paleta.setColor(QPalette.ColorRole.WindowText, hint_color(QApplication.palette()))
+        self.setPalette(paleta)
+
+    def event(self, evento) -> bool:
+        if evento.type() == QEvent.Type.ApplicationPaletteChange:
+            self._apply()
+        return super().event(evento)
+
+
+# --------------------------------------------------------------------------- tamanho dos diálogos
+
+
+def fit_dialog(dialogo, largura: int, altura: int, *, conteudo: int = 0) -> None:
+    """Tamanho inicial que cresce com a fonte (ACE-07): ao menos `largura` × `altura`, ou o
+    que o conteúdo pede (`conteudo` é uma largura extra conhecida, como a de uma tabela),
+    sem passar da tela."""
+    layout = dialogo.layout()
+    w = max(largura, dialogo.sizeHint().width(), conteudo)
+    tela = dialogo.screen().availableGeometry() if dialogo.screen() else None
+    if tela is not None:
+        w = min(w, tela.width() - 40)
+    h = altura
+    if layout is not None and layout.hasHeightForWidth():
+        h = max(h, layout.totalHeightForWidth(w))
+    h = max(h, dialogo.minimumSizeHint().height())
+    if tela is not None:
+        h = min(h, tela.height() - 80)
+    dialogo.resize(w, h)
