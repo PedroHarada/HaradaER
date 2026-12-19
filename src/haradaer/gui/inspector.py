@@ -55,7 +55,8 @@ class ObjectInspector(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self.search = QLineEdit()
-        self.search.setPlaceholderText(_("Localizar elemento ou texto..."))
+        self.search.setPlaceholderText(_("Localizar elemento ou texto"))
+        self.search.setAccessibleName(_("Localizar no modelo"))  # ACE-02
         self.search.setClearButtonEnabled(True)
         clear_on_escape(self.search)
         self.search.textChanged.connect(self._apply_filter)

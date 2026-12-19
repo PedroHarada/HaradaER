@@ -111,8 +111,9 @@ def test_ajuda_trocar_o_idioma_abre_as_preferencias(janela, qtbot, monkeypatch):
     assert abertas == [True]
 
 
-def test_restaurar_todos_os_padroes(janela, monkeypatch):
+def test_restaurar_todos_os_padroes(janela, monkeypatch, request):
     from haradaer.gui.settings import saved_language
+    from haradaer.i18n import set_language
 
     monkeypatch.setattr(QMessageBox, "information", lambda *a: None)
     janela.theme_actions["escuro"].trigger()
@@ -120,10 +121,11 @@ def test_restaurar_todos_os_padroes(janela, monkeypatch):
     janela.action_structure.setChecked(False)
     janela.action_quick_edit.setChecked(True)
     janela.auto_updates_action.setChecked(False)
-    janela._language_chosen("es")
     dialogo = PreferencesDialog(janela)
     janela.action_show_status.setChecked(False)
     assert "todos os padrões" in dialogo.restore_button.text()
+    janela._language_chosen("es")  # a troca vale na hora (CFG-01): a janela fica em espanhol
+    request.addfinalizer(lambda: set_language("pt"))
     dialogo.restore_button.click()
     assert dialogo.confirm_row.isVisibleTo(dialogo)
     dialogo.confirm_button.click()

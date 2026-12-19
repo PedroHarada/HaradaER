@@ -6,7 +6,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from PySide6.QtCore import QDateTime, QLibraryInfo, QLocale, QObject, QRectF, QTranslator
+from PySide6.QtCore import QDateTime, QLocale, QObject, QRectF
 from PySide6.QtGui import QIcon, QImage, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 import haradaer
 from haradaer import selfupdate
 from haradaer.gui.recovery import Leftover, leftovers
+from haradaer.gui.retranslate import install_qt_translator
 from haradaer.gui.settings import RecentFiles, saved_language
 from haradaer.gui.theme import apply_theme, saved_theme
 from haradaer.gui.theme import manager as theme_manager
@@ -146,14 +147,11 @@ def offer_recovery(gerenciador: WindowManager) -> None:
             sobra.discard()
 
 
-QT_TRANSLATIONS = {"pt": "qtbase_pt_BR", "es": "qtbase_es"}
-
-
 def choose_language() -> str:
     """O idioma escolhido em Configurações › Preferências ou, na primeira vez, o do sistema
     (RNF-06).
 
-    Vale até fechar o programa: trocar o idioma só tem efeito ao reabrir.
+    Trocar depois, nas Preferências, vale na hora para todas as janelas (CFG-01).
     """
     escolhido = saved_language()
     if escolhido is None:
@@ -173,14 +171,7 @@ def install_translator(app: QApplication) -> bool:
 
     Em inglês o Qt já fala a língua dele.
     """
-    arquivo = QT_TRANSLATIONS.get(language())
-    if arquivo is None:
-        return False
-    tradutor = QTranslator(app)
-    pasta = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
-    if not tradutor.load(arquivo, pasta):
-        return False
-    return app.installTranslator(tradutor)
+    return install_qt_translator(app, language())
 
 
 def main(argv: Sequence[str] | None = None) -> int:

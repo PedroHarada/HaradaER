@@ -43,7 +43,7 @@ inglês e em espanhol. Depois de aberto, o manual completo está em **Ajuda › 
   abrir oferece recuperar as alterações. O intervalo fica em
   **Configurações › Preferências › Cópia de recuperação**.
 - **Espanhol:** a interface inteira e o manual em espanhol. O idioma se troca em
-  **Configurações › Preferências** (ou **Ajuda › Trocar o idioma…**) e vale ao reabrir.
+  **Configurações › Preferências** (ou **Ajuda › Trocar o idioma…**) e vale na hora.
 - **Menus novos**, iguais nos três sistemas: Arquivo, Editar, Organizar, Exibir,
   **Configurações** (tema, barras, verificação, Edição rápida e Preferências) e Ajuda. O botão
   direito no desenho traz copiar, colar, duplicar, excluir, ordem, agrupar e alinhar.
@@ -109,7 +109,7 @@ manual is in **Help › HaradaER Handbook** (F1).
   every minute, outside your file. If it closes unexpectedly, the next time it opens it offers
   to recover the changes. The interval is in **Settings › Preferences › Recovery copy**.
 - **Spanish:** the whole interface and the manual in Spanish. Change the language in
-  **Settings › Preferences** (or **Help › Switch application language…**); it applies on reopening.
+  **Settings › Preferences** (or **Help › Switch application language…**); it applies right away.
 - **New menus**, the same on the three systems: File, Edit, Arrange, View, **Settings** (theme,
   bars, checking, Quick editing and Preferences) and Help. Right-clicking the drawing gives copy,
   paste, duplicate, delete, order, group and align.

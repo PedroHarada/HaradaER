@@ -5,11 +5,14 @@ português, "Save" em inglês e "Guardar" em espanhol. As traduções ficam em `
 `es.py`. Um texto sem tradução sai em português; o teste `test_idioma.py` confere que todos
 os `_("...")` do código têm uma.
 
-O idioma é escolhido uma vez, ao abrir o programa (`set_language`), antes de criar as janelas;
-trocar no menu só vale ao reabrir. Não importa nada de Qt: o núcleo também usa (RNF-08).
+O idioma é escolhido ao abrir o programa (`set_language`), antes de criar as janelas. Desde a
+1.6.1 a troca vale na hora (guia de interface, CFG-01): `retranslate` passa um texto já
+traduzido para o idioma novo. Não importa nada de Qt: o núcleo também usa (RNF-08).
 """
 
 from __future__ import annotations
+
+import re
 
 from haradaer.i18n.en import EN
 from haradaer.i18n.es import ES
@@ -60,4 +63,56 @@ def _(texto: str) -> str:
 
 def N_(texto: str) -> str:
     """Marca um texto para tradução sem traduzir agora (tabelas criadas ao importar)."""
+    return texto
+
+
+def _key_of(texto: str, codigo: str) -> str | None:
+    """O texto em português (a chave) de um texto mostrado no idioma `codigo`; `None` se ele
+    não vier do catálogo (um nome digitado pelo usuário, um número)."""
+    if codigo == DEFAULT:
+        return texto if any(texto in catalogo for catalogo in _CATALOGS.values()) else None
+    reverso = _REVERSE.get(codigo)
+    if reverso is None:
+        reverso = _REVERSE[codigo] = {v: k for k, v in _CATALOGS[codigo].items()}
+    return reverso.get(texto)
+
+
+_REVERSE: dict[str, dict[str, str]] = {}
+
+
+_TEMPLATES: dict[str, list[tuple[re.Pattern[str], str]]] = {}
+
+
+def _templates(codigo: str) -> list[tuple[re.Pattern[str], str]]:
+    """Os textos com lacunas (`"Você tem a {atual}."`) do idioma `codigo`, como expressões que
+    reconhecem o texto já preenchido, com a chave de cada um."""
+    if codigo not in _TEMPLATES:
+        chaves = {k for catalogo in _CATALOGS.values() for k in catalogo if "{" in k}
+        lista = []
+        for chave in sorted(chaves, key=len, reverse=True):
+            partes = re.split(r"(\{\w+\})", translate(chave, codigo))
+            padrao = "".join(
+                f"(?P<{p[1:-1]}>.+?)" if re.fullmatch(r"\{\w+\}", p) else re.escape(p)
+                for p in partes
+            )
+            try:
+                lista.append((re.compile(padrao + r"\Z", re.DOTALL), chave))
+            except re.error:  # a mesma lacuna duas vezes
+                continue
+        _TEMPLATES[codigo] = lista
+    return _TEMPLATES[codigo]
+
+
+def retranslate(texto: str, de: str, para: str) -> str:
+    """Um texto mostrado no idioma `de`, agora no idioma `para`, inclusive com lacunas já
+    preenchidas. O que não vem do catálogo volta igual."""
+    if not texto or de == para:
+        return texto
+    chave = _key_of(texto, de)
+    if chave is not None:
+        return translate(chave, para)
+    for padrao, chave in _templates(de):
+        achado = padrao.match(texto)
+        if achado:
+            return translate(chave, para).format(**achado.groupdict())
     return texto

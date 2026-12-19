@@ -4,6 +4,33 @@ O que mudou em cada versão do HaradaER. A numeração segue a seção 13 do
 [ARQUITETURA](docs/ARQUITETURA.md): `z` para correções, `y` para funcionalidades novas e `x`
 para mudanças que quebram algo que já funcionava.
 
+## Ainda não lançada (branch `nova-interface`)
+
+Ajustes do guia de interface próprio (`guias-de-interface/GUIA.md`); o código de cada regra
+fica entre parênteses.
+
+### Alterado
+
+- **O idioma troca na hora** (CFG-01): escolher outro idioma em Configurações › Preferências
+  muda todas as janelas abertas na mesma hora, sem fechar o programa e sem perder o que está
+  aberto, inclusive o desfazer. O manual e a lista de atalhos abertos também trocam.
+- **Menus cinza quando não se aplicam** (MEN-01): sem nada selecionado, Recortar, Copiar,
+  Duplicar, Excluir, Desmarcar tudo, Selecionar do mesmo tipo, Trazer para a frente e Enviar
+  para trás ficam cinza no menu, no mesmo lugar; Agrupar e Alinhar pedem dois ou mais;
+  Desagrupar, um grupo; Colar, figuras copiadas; Selecionar tudo, um desenho com algo.
+- **Reticências** (TXT-02): `…` (um caractere só) no lugar de três pontos em Abrir, Salvar como,
+  Exportar desenho e Localizar; sem reticências em Atalhos do teclado (só consulta), Verificar
+  atualizações e nos textos de exemplo dos campos de busca.
+
+### Corrigido
+
+- Os itens dos painéis em Exibir (Inspetor de objetos, Propriedades, Mensagens) ganharam letra
+  de acesso nos três idiomas (TEC-03).
+- Leitores de tela (ACE-02, ICO-03): as setas da faixa de ferramentas e os botões de soltar e
+  fechar dos painéis têm nome e dica no idioma da interface (antes, nomes em inglês do Qt e
+  nenhuma dica); as ferramentas são lidas pelo nome completo ("Entidade fraca", e não
+  "Ent. fraca"); o campo de zoom e a busca do Inspetor têm nome.
+
 ## 1.6.0 — 2026-11-23
 
 ### Adicionado

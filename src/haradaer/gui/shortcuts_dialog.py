@@ -153,7 +153,7 @@ class ShortcutsDialog(QDialog):
         self.setWindowTitle(_("Atalhos do teclado"))
         self.resize(560, 600)
         self.search = QLineEdit()
-        self.search.setPlaceholderText(_("Buscar atalho…"))
+        self.search.setPlaceholderText(_("Buscar atalho"))
         self.search.setClearButtonEnabled(True)
         clear_on_escape(self.search)
         self.table = QTableWidget(0, 2)
@@ -169,9 +169,15 @@ class ShortcutsDialog(QDialog):
         layout.addWidget(self.search)
         layout.addWidget(self.table)
 
+        self._sources = (barra, nome_da_ferramenta, extras)
         self._rows = all_rows(barra, nome_da_ferramenta, extras)
         self.search.textChanged.connect(self._fill)
         self._fill("")
+
+    def reload(self) -> None:
+        """Lê os atalhos de novo dos menus (depois de trocar o idioma, CFG-01)."""
+        self._rows = all_rows(*self._sources)
+        self._fill(self.search.text())
 
     def _fill(self, busca: str) -> None:
         busca = busca.casefold()

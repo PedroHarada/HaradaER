@@ -54,11 +54,11 @@ EN: dict[str, str] = {
     # --- menus -------------------------------------------------------------------------------
     "&Arquivo": "&File",
     "&Novo": "&New",
-    "&Abrir...": "&Open...",
+    "&Abrir…": "&Open…",
     "Abrir &recente": "Open &recent",
     "&Salvar": "&Save",
-    "Salvar &como...": "Save &as...",
-    "Exportar &desenho...": "Export &drawing...",
+    "Salvar &como…": "Save &as…",
+    "Exportar &desenho…": "Export &drawing…",
     "&Fechar": "&Close",
     "Sa&ir": "&Quit",
     "Nenhum arquivo recente": "No recent files",
@@ -73,7 +73,7 @@ EN: dict[str, str] = {
     "E&xcluir": "&Delete",
     "&Selecionar tudo": "Select &all",
     "Selecionar do &mesmo tipo": "Select same &kind",
-    "&Localizar...": "&Find...",
+    "&Localizar…": "&Find…",
     "Copiar como ima&gem": "Copy as &image",
     "&Organizar": "Arran&ge",
     "&Trazer para a frente": "Bring to &front",
@@ -95,19 +95,20 @@ EN: dict[str, str] = {
     "&Verificar modelo": "&Check model",
     "Avisos de &estrutura": "St&ructure warnings",
     "Laranja: o que a teoria do modelo ER pede além das ligações (entidade sem chave,"
-    " relacionamento com um participante só...)": "Orange: what ER model theory asks for beyond"
-    " the links (entity without a key, relationship with a single participant...)",
+    " relacionamento com um participante só…)": "Orange: what ER model theory asks for beyond"
+    " the links (entity without a key, relationship with a single participant…)",
     "&Grade": "&Grid",
     "&Claro": "&Light",
     "&Escuro": "&Dark",
     "Do &sistema (qt6ct)": "&System (qt6ct)",
     "Idioma": "Language",
-    "O idioma muda quando o HaradaER for fechado e aberto de novo.": "The language changes"
-    " when HaradaER is closed and opened again.",
     "&Remover vértice": "&Remove vertex",
     "&Adicionar vértice aqui": "&Add vertex here",
     "&Endireitar linha": "&Straighten line",
     # --- painéis e barra de ferramentas -----------------------------------------------------
+    "&Inspetor de objetos": "O&bject inspector",
+    "&Propriedades": "&Properties",
+    "&Mensagens": "&Messages",
     "Inspetor de objetos": "Object inspector",
     "Propriedades": "Properties",
     "Mensagens": "Messages",
@@ -118,7 +119,7 @@ EN: dict[str, str] = {
     "Atributos sem dono": "Attributes without owner",
     "Outros": "Others",
     "Conexões": "Connections",
-    "Localizar elemento ou texto...": "Find element or text...",
+    "Localizar elemento ou texto": "Find element or text",
     "Nome": "Name",
     "Tipo": "Kind",
     "Nada encontrado": "Nothing found",
@@ -221,7 +222,7 @@ EN: dict[str, str] = {
     " O TerraER abriria o arquivo, mas não conseguiria salvá-lo.": "These attributes had a type"
     " that TerraER does not recognize and now use the default type. TerraER would open the"
     " file, but could not save it.",
-    "... e mais {n}": "... and {n} more",
+    "… e mais {n}": "… and {n} more",
     # Conexão livre (RF-25)
     "Conexões livres apagadas": "Free connections deleted",
     "O HaradaER não usa a conexão livre, que não tem significado no modelo ER."
@@ -325,7 +326,7 @@ EN: dict[str, str] = {
         "The browser couldn't be opened. Copy this address:"
     ),
     # Atualizações (RF-22)
-    "Verificar &atualizações…": "Check for &updates…",
+    "Verificar &atualizações": "Check for &updates",
     "Verificar ao a&brir": "Check when &opening",
     "Versão nova": "New version",
     "O HaradaER {nova} está disponível (você tem a {atual}).": (
@@ -388,9 +389,9 @@ EN: dict[str, str] = {
     "Ponha o mouse sobre o desenho.": "Put the mouse over the drawing.",
     "{conexao} não liga {a} e {b}.": "{conexao} doesn't connect {a} and {b}.",
     # Atalhos do teclado
-    "Atalhos do &teclado…": "&Keyboard shortcuts…",
+    "Atalhos do &teclado": "&Keyboard shortcuts",
     "Atalhos do teclado": "Keyboard shortcuts",
-    "Buscar atalho…": "Search shortcuts…",
+    "Buscar atalho": "Search shortcuts",
     "Edição rápida (Ctrl+Shift+E)": "Quick editing (Ctrl+Shift+E)",
     "Ação": "Action",
     "Trocar o tipo do elemento selecionado (com Selecionar)": (
@@ -429,9 +430,6 @@ EN: dict[str, str] = {
     # Preferências e barra de comandos
     "&Preferências…": "Preference&s…",
     "Preferências": "Preferences",
-    "Vale quando o HaradaER for fechado e aberto de novo.": (
-        "Takes effect when HaradaER is closed and opened again."
-    ),
     "Verificar &agora": "Check &now",
     "Você tem a {atual}.": "You have {atual}.",
     "No máximo uma vez por dia, no GitHub.": "At most once a day, on GitHub.",
@@ -464,7 +462,7 @@ EN: dict[str, str] = {
     "Trocar o &idioma…": "Switch application &language…",
     "&Manual do HaradaER": "HaradaER &Handbook",
     "Manual do HaradaER": "HaradaER Handbook",
-    "Buscar no manual…": "Search the handbook…",
+    "Buscar no manual": "Search the handbook",
     "&Anterior": "&Previous",
     "Pró&ximo": "&Next",
     "{atual} de {total}": "{atual} of {total}",
@@ -500,4 +498,9 @@ EN: dict[str, str] = {
     "Não foi possível gravar a cópia de recuperação: {erro}": (
         "Could not save the recovery copy: {erro}"
     ),
+    "Fechar o painel {painel}": "Close the {painel} panel",
+    "Soltar o painel {painel}": "Float the {painel} panel",
+    "Localizar no modelo": "Find in the model",
+    "Rolar para a direita": "Scroll right",
+    "Rolar para a esquerda": "Scroll left",
 }

@@ -5,7 +5,8 @@ import pytest
 from PySide6.QtCore import QLibraryInfo, QLocale, QTranslator
 from PySide6.QtWidgets import QMessageBox
 
-from haradaer.gui.app import QT_TRANSLATIONS, choose_language, install_translator
+from haradaer.gui.app import choose_language, install_translator
+from haradaer.gui.retranslate import QT_TRANSLATIONS
 from haradaer.gui.settings import saved_language, set_saved_language
 from haradaer.gui.window import DocumentWindow
 from haradaer.i18n import language, set_language
@@ -73,17 +74,57 @@ def test_menu_idioma_marca_o_atual(qtbot):
     assert janela.language_actions["es"].text() == "Español"
 
 
-def test_trocar_idioma_grava_e_avisa_no_idioma_novo(qtbot, avisos):
+def test_cfg01_trocar_idioma_vale_na_hora_sem_aviso(qtbot, avisos):
+    """CFG-01: a troca vale na hora em todas as janelas abertas, sem pedir para reabrir."""
     janela = DocumentWindow()
+    outra = DocumentWindow()
     qtbot.addWidget(janela)
+    qtbot.addWidget(outra)
     janela.language_actions["en"].trigger()
-    assert saved_language() == "en"
-    assert avisos == [
-        ("Language", "The language changes when HaradaER is closed and opened again.")
-    ]
-    assert language() == "pt"  # a janela aberta continua como estava
-    assert _menus(janela)[0] == "&Arquivo"
-    assert janela.language_actions["en"].isChecked()
+    try:
+        assert saved_language() == "en"
+        assert avisos == []
+        assert language() == "en"
+        assert _menus(janela)[0] == "&File" and _menus(outra)[0] == "&File"
+        assert janela.windowTitle().startswith("Untitled")
+        assert janela.language_actions["en"].isChecked()
+        assert outra.language_actions["en"].isChecked()
+    finally:
+        set_language("pt")
+
+
+def _textos_da_janela(janela) -> list[str]:
+    from PySide6.QtGui import QAction
+    from PySide6.QtWidgets import QAbstractButton, QGroupBox, QLabel, QLineEdit, QWidget
+
+    textos = []
+    for acao in janela.findChildren(QAction):
+        textos += [acao.text(), acao.toolTip(), acao.statusTip()]
+    for widget in janela.findChildren(QWidget):
+        textos += [widget.windowTitle(), widget.toolTip(), widget.accessibleName()]
+        if isinstance(widget, (QLabel, QAbstractButton)):
+            textos.append(widget.text())
+        if isinstance(widget, QLineEdit):
+            textos.append(widget.placeholderText())
+        if isinstance(widget, QGroupBox):
+            textos.append(widget.title())
+    return sorted(t for t in textos if t)
+
+
+@pytest.mark.parametrize("de, para", [("pt", "en"), ("pt", "es"), ("en", "es"), ("es", "pt")])
+def test_cfg01_janela_trocada_igual_a_uma_aberta_no_idioma_novo(qtbot, avisos, de, para):
+    """Depois da troca, nenhum texto fica no idioma anterior: a janela fica igual a uma aberta
+    já no idioma novo."""
+    set_language(de)
+    try:
+        trocada = DocumentWindow()
+        qtbot.addWidget(trocada)
+        trocada._language_chosen(para)
+        nova = DocumentWindow()
+        qtbot.addWidget(nova)
+        assert _textos_da_janela(trocada) == _textos_da_janela(nova)
+    finally:
+        set_language("pt")
 
 
 def test_escolher_o_mesmo_idioma_nao_avisa(qtbot, avisos):

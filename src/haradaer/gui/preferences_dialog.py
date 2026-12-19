@@ -5,7 +5,7 @@ as atualizações, a cópia de recuperação e o Restaurar padrões. O que se us
 fica nos menus (Configurações e Exibir), como no menu Configurações do KDE. Uma página só, sem abas.
 
 Cada caixa é a mesma ação da janela (`DocumentWindow`), ligada nos dois sentidos, e vale na
-hora; só o idioma vale ao reabrir, como sempre (RNF-06).
+hora, o idioma também (RNF-06, CFG-01).
 """
 
 from __future__ import annotations
@@ -137,7 +137,6 @@ class PreferencesDialog(QDialog):
             _grupo(
                 _("Idioma"),
                 self.language_box,
-                _dica(_("Vale quando o HaradaER for fechado e aberto de novo.")),
             )
         )
         layout.addWidget(

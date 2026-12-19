@@ -6,9 +6,10 @@ import errno
 from pathlib import Path
 
 import shiboken6
-from PySide6.QtCore import QEvent, QMimeData, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import QEvent, QLocale, QMimeData, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
+    QAbstractButton,
     QApplication,
     QDockWidget,
     QFileDialog,
@@ -55,6 +56,12 @@ from haradaer.gui.preferences_dialog import PreferencesDialog
 from haradaer.gui.properties import PropertiesPanel
 from haradaer.gui.qt_utils import QtMeasurer
 from haradaer.gui.recovery import Leftover, RecoveryCopy
+from haradaer.gui.retranslate import (
+    install_qt_translator,
+    qt_owned_names,
+    retranslate_qt_owned,
+    retranslate_widgets,
+)
 from haradaer.gui.scene import DiagramScene
 from haradaer.gui.scene.items import WARNING_COLOR
 from haradaer.gui.settings import (
@@ -87,7 +94,7 @@ from haradaer.gui.tool_strip import ToolStrip
 from haradaer.gui.updates import UpdateChecker
 from haradaer.gui.verification import issue_count, name_of, pairs_text, summary_text
 from haradaer.gui.view import INVALID_COLOR, SELECT, DiagramView, Tool
-from haradaer.i18n import LANGUAGES, N_, _, language, translate
+from haradaer.i18n import LANGUAGES, LOCALES, N_, _, language, set_language
 
 TITLE = "HaradaER"
 DOCK_MIN_WIDTH = 230
@@ -169,6 +176,7 @@ class DocumentWindow(QMainWindow):
         largura = self._zoom_field.fontMetrics().horizontalAdvance("88888%")
         self._zoom_field.setFixedWidth(largura + 12)
         self._zoom_field.setToolTip(_("Digite a porcentagem e tecle Enter"))
+        self._zoom_field.setAccessibleName(_("Zoom"))  # ACE-02
         self._zoom_field.returnPressed.connect(self._zoom_typed)
         self._zoom_field.editingFinished.connect(lambda: self._show_zoom(self.view.zoom))
         # Erros e avisos à esquerda, sempre à vista, e o clique abre o painel Mensagens
@@ -186,6 +194,7 @@ class DocumentWindow(QMainWindow):
         self.view.tool_changed.connect(self._tool_changed)
         self.view.shortcut_key.connect(self._shortcut_key)
         self.diagram_scene.selectionChanged.connect(self._selection_changed)
+        QApplication.clipboard().dataChanged.connect(self._update_paste_action)
         self._build_docks()
         self.update_checker = UpdateChecker(self)  # aviso de versão nova (RF-22)
         self._build_menus()
@@ -224,11 +233,11 @@ class DocumentWindow(QMainWindow):
             _("&Novo"), QKeySequence.StandardKey.New, self.new_requested.emit
         )
         self.action_open = self._action(
-            _("&Abrir..."), QKeySequence.StandardKey.Open, self.open_requested.emit
+            _("&Abrir…"), QKeySequence.StandardKey.Open, self.open_requested.emit
         )
         self.action_save = self._action(_("&Salvar"), QKeySequence.StandardKey.Save, self.save)
         self.action_save_as = self._action(
-            _("Salvar &como..."), QKeySequence.StandardKey.SaveAs, self.save_as
+            _("Salvar &como…"), QKeySequence.StandardKey.SaveAs, self.save_as
         )
         # Atalhos fixos onde o padrão do Qt muda de um sistema para outro (e os manuais, gerados
         # sem tela, mostravam os do Windows): o primeiro é o que aparece no menu. No macOS, o
@@ -242,7 +251,7 @@ class DocumentWindow(QMainWindow):
         arquivo.addSeparator()
         arquivo.addActions([self.action_save, self.action_save_as])
         arquivo.addSeparator()
-        self.action_export = self._action(_("Exportar &desenho..."), "Ctrl+E", self.export)
+        self.action_export = self._action(_("Exportar &desenho…"), "Ctrl+E", self.export)
         self.action_copy_image = self._action(
             _("Copiar como ima&gem"), "Ctrl+Shift+C", self.copy_image
         )
@@ -288,9 +297,7 @@ class DocumentWindow(QMainWindow):
         )
         editar.addActions([self.action_select_all, self.action_deselect, self.action_select_same])
         editar.addSeparator()
-        self.action_find = self._action(
-            _("&Localizar..."), QKeySequence.StandardKey.Find, self._find
-        )
+        self.action_find = self._action(_("&Localizar…"), QKeySequence.StandardKey.Find, self._find)
         editar.addAction(self.action_find)
         self.action_quick_edit = self._action(_("Edição rápid&a"), "Ctrl+Shift+E", lambda: None)
         self.action_quick_edit.setCheckable(True)
@@ -361,7 +368,7 @@ class DocumentWindow(QMainWindow):
         self.action_structure.setToolTip(
             _(
                 "Laranja: o que a teoria do modelo ER pede além das ligações (entidade sem chave,"
-                " relacionamento com um participante só...)"
+                " relacionamento com um participante só…)"
             )
         )
         self.action_structure.toggled.connect(self._structure_toggled)
@@ -400,6 +407,7 @@ class DocumentWindow(QMainWindow):
                 self.messages_dock.toggleViewAction(),
             ]
         )
+        self._panel_mnemonics()
         # A grade mostra ou esconde parte da vista: fica em Exibir e nas Preferências (Apple)
         exibir.insertAction(self.inspector_dock.toggleViewAction(), self.action_grid)
         exibir.insertSeparator(self.inspector_dock.toggleViewAction())
@@ -446,7 +454,7 @@ class DocumentWindow(QMainWindow):
         self.manual_action = self._action(
             _("&Manual do HaradaER"), QKeySequence.StandardKey.HelpContents, self.open_manual
         )
-        self.shortcuts_action = self._action(_("Atalhos do &teclado…"), None, self.show_shortcuts)
+        self.shortcuts_action = self._action(_("Atalhos do &teclado"), None, self.show_shortcuts)
         ajuda.addActions([self.manual_action, self.shortcuts_action])
         ajuda.addSeparator()
         self.report_action = ajuda.addAction(_("&Relatar um problema…"))
@@ -459,12 +467,23 @@ class DocumentWindow(QMainWindow):
         self.language_action.triggered.connect(lambda: self.show_preferences())
         self.about_action = ajuda.addAction(_("S&obre o HaradaER"))
         self.about_action.triggered.connect(self.show_about)
-        self.check_updates_action = QAction(_("Verificar &atualizações…"), self)  # Preferências
+        self.check_updates_action = QAction(_("Verificar &atualizações"), self)  # Preferências
         self.check_updates_action.triggered.connect(lambda: self.update_checker.check(manual=True))
         self.auto_updates_action = QAction(_("Verificar ao a&brir"), self)
         self.auto_updates_action.setCheckable(True)
         self.auto_updates_action.setChecked(update_check_enabled())
         self.auto_updates_action.toggled.connect(set_update_check_enabled)
+
+    def _panel_mnemonics(self) -> None:
+        """Os itens dos painéis em Exibir com letra de acesso (TEC-03). O título do painel fica
+        sem ela (aparece na aba), e o Qt refaz o texto do item quando o título muda: por isso
+        isto roda de novo depois de trocar o idioma."""
+        for dock, texto in (
+            (self.inspector_dock, N_("&Inspetor de objetos")),
+            (self.properties_dock, N_("&Propriedades")),
+            (self.messages_dock, N_("&Mensagens")),
+        ):
+            dock.toggleViewAction().setText(_(texto))
 
     def _toggle_full_screen(self) -> None:
         if self.isFullScreen():
@@ -515,7 +534,9 @@ class DocumentWindow(QMainWindow):
         tem = bool(selecao)
         varios = len(selecao) > 1
 
-        def copia(acao: QAction, ligada: bool = True, onde: QMenu = menu) -> None:
+        def copia(acao: QAction, ligada: bool | None = None, onde: QMenu = menu) -> None:
+            if ligada is None:
+                ligada = acao.isEnabled()
             texto = acao.text()
             atalho = acao.shortcut().toString(QKeySequence.SequenceFormat.NativeText)
             nova = onde.addAction(f"{texto}\t{atalho}" if atalho else texto)
@@ -582,6 +603,21 @@ class DocumentWindow(QMainWindow):
         self.tabifyDockWidget(self.properties_dock, self.messages_dock)
         self.tabifyDockWidget(self.messages_dock, self.inspector_dock)
         self.inspector_dock.raise_()
+        self._name_dock_buttons()
+
+    def _name_dock_buttons(self) -> None:
+        """Os botões de soltar e fechar dos painéis são só desenho: o Qt dá a eles nomes em
+        inglês e nenhuma dica (ICO-03, ACE-02)."""
+        for dock in (self.inspector_dock, self.properties_dock, self.messages_dock):
+            for nome_qt, texto in (
+                ("qt_dockwidget_floatbutton", N_("Soltar o painel {painel}")),
+                ("qt_dockwidget_closebutton", N_("Fechar o painel {painel}")),
+            ):
+                botao = dock.findChild(QAbstractButton, nome_qt)
+                if botao is not None:
+                    nome = _(texto).format(painel=dock.windowTitle())
+                    botao.setAccessibleName(nome)
+                    botao.setToolTip(nome)
 
     def _build_toolbar(self) -> None:
         """Uma faixa no alto com todas as ferramentas, que rola na horizontal (`ToolStrip`).
@@ -599,17 +635,19 @@ class DocumentWindow(QMainWindow):
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, barra)
         self.tool_bar = barra
         grupo = QActionGroup(self)
+        self._tool_texts: dict[Tool, tuple[str, str]] = {}
 
         def adicionar(tool: Tool, texto: str) -> None:
             if tool.kind == "select":
-                icone, curto = select_icon(), _("Selecionar")
+                icone, curto = select_icon(), N_("Selecionar")
             elif tool.kind == "create":
-                icone, curto = element_icon(tool.tag), _(SHORT_NAMES[tool.tag])
+                icone, curto = element_icon(tool.tag), SHORT_NAMES[tool.tag]
             else:
-                icone, curto = connection_icon(tool.tag), _(SHORT_NAMES[tool.tag])
-            acao = QAction(icone, curto, self)
+                icone, curto = connection_icon(tool.tag), SHORT_NAMES[tool.tag]
+            acao = QAction(icone, _(curto), self)
             acao.setToolTip(_(texto))
             acao.setStatusTip(_(texto))
+            self._tool_texts[tool] = (curto, texto)
             acao.setCheckable(True)
             acao.triggered.connect(lambda _=False, t=tool: self._tool_clicked(t))
             grupo.addAction(acao)
@@ -761,7 +799,7 @@ class DocumentWindow(QMainWindow):
 
         linhas = [f"• {ponta(a)} ↔ {ponta(b)}" for a, b in pontas[:10]]
         if len(pontas) > 10:
-            linhas.append(_("... e mais {n}").format(n=len(pontas) - 10))
+            linhas.append(_("… e mais {n}").format(n=len(pontas) - 10))
         QMessageBox.information(
             self,
             _("Conexões livres apagadas"),
@@ -794,7 +832,7 @@ class DocumentWindow(QMainWindow):
 
         linhas = [linha(tag, texto) for tag, texto in textos[:10]]
         if len(textos) > 10:
-            linhas.append(_("... e mais {n}").format(n=len(textos) - 10))
+            linhas.append(_("… e mais {n}").format(n=len(textos) - 10))
         QMessageBox.information(
             self,
             _("Textos convertidos"),
@@ -823,7 +861,7 @@ class DocumentWindow(QMainWindow):
             return
         linhas = [f"• {no.name or _('(sem nome)')}: {no.attribute_type}" for no in invalidos[:10]]
         if len(invalidos) > 10:
-            linhas.append(_("... e mais {n}").format(n=len(invalidos) - 10))
+            linhas.append(_("… e mais {n}").format(n=len(invalidos) - 10))
         self._editor.history.execute(fix_attribute_types_command(self._editor.document))
         QMessageBox.warning(
             self,
@@ -1009,9 +1047,42 @@ class DocumentWindow(QMainWindow):
         if not shiboken6.isValid(self.diagram_scene) or not shiboken6.isValid(self.inspector):
             return  # a cena avisa a seleção também enquanto é destruída
         selecionadas = self.diagram_scene.selected_figures()
+        self._update_edit_actions(selecionadas)
         self._update_recommendation()
         self.inspector.select_figures(selecionadas)
         self.properties.show_figures(selecionadas)
+
+    def _update_edit_actions(self, selecao: list | None = None) -> None:
+        """O que não se aplica à seleção fica cinza no menu, no mesmo lugar (MEN-01). Os mesmos
+        critérios do botão direito (`_fill_context_menu`)."""
+        if selecao is None:
+            selecao = self.diagram_scene.selected_figures()
+        tem = bool(selecao)
+        varios = len(selecao) > 1
+        for acao in (
+            self.action_cut,
+            self.action_copy,
+            self.action_duplicate,
+            self.action_delete,
+            self.action_deselect,
+            self.action_select_same,
+            self.action_front,
+            self.action_back,
+        ):
+            acao.setEnabled(tem)
+        self.action_group.setEnabled(varios)
+        self.action_ungroup.setEnabled(any(f.tag == "g" for f in selecao))
+        self.align_menu.setEnabled(varios)
+        for acao in self.align_actions.values():
+            acao.setEnabled(varios)
+        self.action_select_all.setEnabled(bool(self._editor.document.figures))
+        self._update_paste_action()
+
+    def _update_paste_action(self) -> None:
+        if not shiboken6.isValid(self):
+            return  # a área de transferência avisa também depois de a janela fechar
+        dados = QApplication.clipboard().mimeData()
+        self.action_paste.setEnabled(dados is not None and dados.hasFormat(CLIPBOARD_MIME))
 
     def _select_from_inspector(self, figuras: list) -> None:
         """Seleciona as figuras; um elemento dentro de grupo seleciona o grupo."""
@@ -1156,19 +1227,49 @@ class DocumentWindow(QMainWindow):
         self.messages_dock.raise_()
 
     def _language_chosen(self, codigo: str) -> None:
-        """Guarda o idioma para a próxima vez que o programa abrir (RNF-06) e avisa, já no
-        idioma escolhido, que é preciso reabrir. As janelas abertas continuam como estão."""
-        anterior = saved_language() or language()
+        """Guarda o idioma (RNF-06) e troca na hora os textos de todas as janelas abertas,
+        sem fechar o programa (guia de interface, CFG-01)."""
+        anterior = language()
         set_saved_language(codigo)
-        for c, acao in self.language_actions.items():
-            acao.setChecked(c == codigo)
         if codigo == anterior:
+            for c, acao in self.language_actions.items():
+                acao.setChecked(c == codigo)
             return
-        QMessageBox.information(
-            self,
-            translate(N_("Idioma"), codigo),
-            translate(N_("O idioma muda quando o HaradaER for fechado e aberto de novo."), codigo),
+        set_language(codigo)
+        QLocale.setDefault(QLocale(LOCALES[codigo]))  # leitores de tela (WCAG2ICT 3.1.1)
+        app = QApplication.instance()
+        nomes_do_qt = qt_owned_names()
+        install_qt_translator(app, codigo)
+        retranslate_qt_owned(nomes_do_qt, qt_owned_names())
+        retranslate_widgets(anterior, codigo)
+        for janela in app.topLevelWidgets():
+            if isinstance(janela, DocumentWindow):
+                janela.refresh_texts()
+
+    def refresh_texts(self) -> None:
+        """Refaz os textos montados com nomes e números, depois de trocar o idioma."""
+        for c, acao in self.language_actions.items():
+            acao.setChecked(c == language())
+        self.action_quick_edit.setStatusTip(
+            _("Atalhos de uma tecla para as ferramentas ({teclas})").format(
+                teclas=", ".join(tecla for tecla, _ferramentas in FAMILIES)
+            )
         )
+        self._name_dock_buttons()
+        self._panel_mnemonics()
+        # Nomes curtos e completos das ferramentas: alguns têm a mesma tradução ("Sobrepos." e
+        # "Sobreposição" são "Overlap"), e a volta pelo catálogo não sabe qual era
+        for tool, (curto, texto) in self._tool_texts.items():
+            acao = self._tool_actions[tool]
+            acao.setText(_(curto))
+            acao.setToolTip(_(texto))
+            acao.setStatusTip(_(texto))
+        self.tool_strip.refresh_names()
+        if self._manual is not None:
+            self._manual.show_language(language())
+        for dialogo in self.findChildren(ShortcutsDialog):
+            dialogo.reload()
+        self._history_changed()
 
     def open_manual(self) -> ManualDialog | None:
         """Ajuda › Manual: o manual instalado, numa janela (KDE e Apple). Sem ele no pacote,

@@ -108,7 +108,7 @@ class ManualDialog(QDialog):
         self.browser.setOpenLinks(False)
         self.browser.anchorClicked.connect(self._link)
         self.find_field = _FindField(self)
-        self.find_field.setPlaceholderText(_("Buscar no manual…"))
+        self.find_field.setPlaceholderText(_("Buscar no manual"))
         self.find_field.textChanged.connect(self._search)
         self.previous_button = QPushButton(_("&Anterior"))
         self.previous_button.clicked.connect(self.find_previous)

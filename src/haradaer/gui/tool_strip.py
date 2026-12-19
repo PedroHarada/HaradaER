@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from haradaer.gui.tool_icons import ICON_SIZE
+from haradaer.i18n import _
 
 ARROW_STEP = 120  # pixels por clique nas setas
 # A folha de estilo (fonte menor) faz o Qt desenhar os destaques com cores fixas, claras;
@@ -58,8 +59,8 @@ class ToolStrip(QWidget):
         self.scroll.horizontalScrollBar().rangeChanged.connect(self._update_arrows)
         self.scroll.horizontalScrollBar().valueChanged.connect(self._update_arrows)
 
-        self.left = self._arrow(Qt.ArrowType.LeftArrow, -ARROW_STEP)
-        self.right = self._arrow(Qt.ArrowType.RightArrow, ARROW_STEP)
+        self.left = self._arrow(Qt.ArrowType.LeftArrow, -ARROW_STEP, _("Rolar para a esquerda"))
+        self.right = self._arrow(Qt.ArrowType.RightArrow, ARROW_STEP, _("Rolar para a direita"))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
@@ -68,8 +69,10 @@ class ToolStrip(QWidget):
         layout.addWidget(self.right)
         self._update_arrows()
 
-    def _arrow(self, direcao: Qt.ArrowType, passo: int) -> QToolButton:
+    def _arrow(self, direcao: Qt.ArrowType, passo: int, nome: str) -> QToolButton:
         seta = QToolButton()
+        seta.setToolTip(nome)  # só símbolo: dica e nome para leitores de tela (ICO-03, ACE-02)
+        seta.setAccessibleName(nome)
         seta.setArrowType(direcao)
         seta.setAutoRepeat(True)  # segurar o clique continua rolando
         seta.setAutoRaise(True)
@@ -82,6 +85,9 @@ class ToolStrip(QWidget):
     def add_action(self, acao: QAction) -> QToolButton:
         botao = QToolButton()
         botao.setDefaultAction(acao)
+        # O texto embaixo do ícone é abreviado ("Ent. fraca"): o leitor de tela lê o nome
+        # completo, que é o da dica (ACE-02)
+        botao.setAccessibleName(acao.toolTip())
         botao.setIconSize(ICON_SIZE)
         botao.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
         botao.setAutoRaise(True)
@@ -90,6 +96,11 @@ class ToolStrip(QWidget):
         self._botoes[acao] = botao
         self._fit_height()
         return botao
+
+    def refresh_names(self) -> None:
+        """Depois de trocar o idioma: o nome para leitores de tela segue a dica."""
+        for acao, botao in self._botoes.items():
+            botao.setAccessibleName(acao.toolTip())
 
     def add_separator(self) -> None:
         linha = QFrame()

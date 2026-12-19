@@ -30,10 +30,23 @@ def _menu(janela) -> QMenu:
 
 
 def test_sem_selecao_so_colar_e_selecionar_tudo(janela):
+    no = janela._editor.create("ent", 0, 0)
+    janela.diagram_scene.select_only(no)
+    janela.copy()
+    janela.diagram_scene.clearSelection()
     itens = _textos(_menu(janela))
     assert itens["C&olar"] and itens["&Selecionar tudo"]
     assert not itens["&Copiar"] and not itens["E&xcluir"]
     assert "&Alinhar" not in itens
+
+
+def test_colar_e_selecionar_tudo_cinza_sem_o_que_colar_nem_selecionar(janela):
+    """MEN-01: sem nada copiado do HaradaER e com o desenho vazio, os dois ficam cinza."""
+    from PySide6.QtWidgets import QApplication
+
+    QApplication.clipboard().setText("texto qualquer")
+    itens = _textos(_menu(janela))
+    assert not itens["C&olar"] and not itens["&Selecionar tudo"]
 
 
 def test_um_elemento_ordem_ligada_alinhar_e_agrupar_cinza(janela):
