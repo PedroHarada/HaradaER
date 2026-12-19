@@ -157,7 +157,22 @@ def ink_op(op: DrawOp, tinta: RGBA, *, textos: bool = True) -> DrawOp:
 
 HIT_WIDTH = 10.0  # largura da área de clique de uma linha
 PROBLEM_COLOR: RGBA = (220, 0, 0, 255)  # a mesma da prévia de conexão inválida
-WARNING_COLOR = QColor(235, 140, 0)  # aviso de estrutura: laranja, para não confundir com erro
+# Aviso de estrutura: laranja, para não confundir com erro. Este tom tem contraste de pelo menos
+# 3:1 com o fundo nos dois temas (ACE-03); o de antes, (235, 140, 0), dava 2,5:1 no claro.
+WARNING_COLOR = QColor(208, 106, 0)
+
+
+def problem_color(tema: Theme) -> QColor:
+    """O vermelho do erro no desenho: no escuro, mais claro, para ter 3:1 com o fundo (ACE-03)."""
+    return QColor(255, 107, 107) if tema.is_dark else QColor(*PROBLEM_COLOR)
+
+
+def issue_text_color(tema: Theme, aviso: bool) -> QColor:
+    """Cor do texto de erro ou aviso (painel Mensagens, barra de status): 4,5:1 com o fundo do
+    tema, como texto comum (ACE-03)."""
+    if tema.is_dark:
+        return QColor(255, 169, 77) if aviso else QColor(255, 122, 122)
+    return QColor(168, 84, 0) if aviso else QColor(220, 0, 0)
 
 
 class FigureItem(QGraphicsItem):
@@ -249,8 +264,12 @@ class FigureItem(QGraphicsItem):
         tema = LIGHT if exportando else current_theme()
         for op in self._themed_ops(tema):
             if self.problem and not exportando and isinstance(op, (PolylineOp, ArcOp)):
-                op = replace(op, stroke=replace(op.stroke, color=PROBLEM_COLOR))
+                vermelho = problem_color(tema)
+                cor = (vermelho.red(), vermelho.green(), vermelho.blue(), 255)
+                op = replace(op, stroke=replace(op.stroke, color=cor))
             paint_op(painter, op)
+        if self.problem and not exportando:
+            self._paint_problem_mark(painter, tema)
         if self.warning and not exportando:
             pen = QPen(WARNING_COLOR, 2, Qt.PenStyle.DashLine)
             pen.setCosmetic(True)
@@ -259,6 +278,33 @@ class FigureItem(QGraphicsItem):
             painter.drawRoundedRect(self._limites.adjusted(-5, -5, 5, 5), 4, 4)
         if self.isSelected() and not exportando:
             self._paint_selection(painter)
+
+    def _paint_problem_mark(self, painter: QPainter, tema: Theme) -> None:
+        """Um "!" num círculo no meio da conexão com erro: o erro não fica só na cor (ACE-04),
+        como o aviso, que tem o contorno tracejado."""
+        linhas = [op for op in self.ops if isinstance(op, PolylineOp) and len(op.points) >= 2]
+        if not linhas:
+            return
+        pontos = linhas[0].points
+        meio = len(pontos) // 2
+        (x1, y1), (x2, y2) = pontos[meio - 1] if meio else pontos[0], pontos[meio]
+        centro = QPointF((x1 + x2) / 2, (y1 + y2) / 2)
+        raio = 7.0
+        painter.save()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(problem_color(tema))
+        painter.drawEllipse(centro, raio, raio)
+        painter.setPen(QPen(QColor("black") if tema.is_dark else QColor("white")))
+        fonte = painter.font()
+        fonte.setBold(True)
+        fonte.setPixelSize(11)
+        painter.setFont(fonte)
+        painter.drawText(
+            QRectF(centro.x() - raio, centro.y() - raio, 2 * raio, 2 * raio),
+            Qt.AlignmentFlag.AlignCenter,
+            "!",
+        )
+        painter.restore()
 
     def _themed_ops(self, tema: Theme) -> list[DrawOp]:
         """No tema escuro, o preto do que fica direto sobre o fundo vira a cor de tinta do tema:

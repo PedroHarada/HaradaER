@@ -77,7 +77,8 @@ def test_pedido_manual_sem_novidade_avisa(qtbot, janela, avisos, monkeypatch):
     _resposta(monkeypatch, haradaer.__version__)
     janela.check_updates_action.trigger()
     _espera(qtbot, janela)
-    assert len(avisos) == 1 and haradaer.__version__ in avisos[0]
+    # rotina: vai para a barra de status, sem caixa com OK (DIA-05)
+    assert avisos == [] and haradaer.__version__ in janela.statusBar().currentMessage()
 
 
 def test_pedido_manual_sem_rede_avisa(qtbot, janela, avisos):

@@ -128,7 +128,7 @@ Right-clicking the drawing or the selection shows copy, paste, duplicate, delete
 (front and back), group and align.
 
 Orange outlines and the **Messages** panel point out what the model is missing, such as an entity
-without a key attribute. You can turn them off in **Settings › Structure warnings**.
+without a key attribute. You can turn them off in **Settings › Structure Warnings**.
 
 HaradaER doesn't use TerraER's free connection, which has no meaning in the model. If a file has
 any, they are deleted when it opens, with a notice saying which elements they connected; the file
@@ -156,8 +156,8 @@ show as typed.
 
 Each Enter is a new line.
 
-Found a problem or have an idea? **Help › Report a problem** and **Help › Suggest an
-improvement** open the GitHub page already filled in (a GitHub account is needed).
+Found a problem or have an idea? **Help › Report a Problem** and **Help › Suggest an
+Improvement** open the GitHub page already filled in (a GitHub account is needed).
 
 Once a day, when opening, HaradaER checks GitHub for a new version and lets you know; nothing
 is downloaded by itself. To turn it off, uncheck
@@ -174,10 +174,10 @@ All commands are in [Como usar](../README.md#como-usar), in the README (in Portu
 
 ## Keyboard shortcuts
 
-The same list is in **Help › Keyboard shortcuts**, with search; F1 opens this manual
+The same list is in **Help › Keyboard Shortcuts**, with search; F1 opens this manual
 (**Help › HaradaER Handbook**). The one-key shortcuts work
-with **Quick editing** on (Ctrl+Shift+E, the button on the status bar, or
-**Settings › Quick editing**). With Select
+with **Quick Editing** on (Ctrl+Shift+E, the button on the status bar, or
+**Settings › Quick Editing**). With Select
 active and one element selected, its family letter changes its type (for example, A on an
 attribute makes it a key).
 
@@ -190,9 +190,9 @@ attribute makes it a key).
 | New | `Ctrl+N` |
 | Open | `Ctrl+O` |
 | Save | `Ctrl+S` |
-| Save as | `Ctrl+Shift+S` |
-| Export drawing | `Ctrl+E` |
-| Copy as image | `Ctrl+Shift+C` |
+| Save As | `Ctrl+Shift+S` |
+| Export Drawing | `Ctrl+E` |
+| Copy as Image | `Ctrl+Shift+C` |
 | Close | `Ctrl+W` |
 | Quit | `Ctrl+Q` |
 
@@ -207,17 +207,17 @@ attribute makes it a key).
 | Paste | `Ctrl+V` |
 | Duplicate | `Ctrl+D` |
 | Delete | `Del` |
-| Select all | `Ctrl+A` |
-| Deselect all | `Ctrl+Shift+A` |
-| Select same kind | `Ctrl+Alt+A` |
+| Select All | `Ctrl+A` |
+| Deselect All | `Ctrl+Shift+A` |
+| Select Same Kind | `Ctrl+Alt+A` |
 | Find | `Ctrl+F` |
 
 **Arrange**
 
 | Action | Shortcut |
 |---|---|
-| Bring to front | `Home` `Ctrl+Alt+Shift+F` |
-| Send to back | `End` `Ctrl+Alt+Shift+B` |
+| Bring to Front | `Home` `Ctrl+Alt+Shift+F` |
+| Send to Back | `End` `Ctrl+Alt+Shift+B` |
 | Group | `Ctrl+Alt+G` |
 | Ungroup | `Ctrl+Alt+Shift+G` |
 
@@ -225,18 +225,18 @@ attribute makes it a key).
 
 | Action | Shortcut |
 |---|---|
-| Zoom in | `Ctrl++` |
-| Zoom out | `Ctrl+-` |
-| Actual size | `Ctrl+0` |
-| Fit to window | `Ctrl+9` |
+| Zoom In | `Ctrl++` |
+| Zoom Out | `Ctrl+-` |
+| Actual Size | `Ctrl+0` |
+| Fit to Window | `Ctrl+9` |
 | Grid | `Ctrl+'` |
-| Full screen | `F11` |
+| Full Screen | `F11` |
 
 **Settings**
 
 | Action | Shortcut |
 |---|---|
-| Quick editing | `Ctrl+Shift+E` |
+| Quick Editing | `Ctrl+Shift+E` |
 | Preferences | `Ctrl+,` |
 
 **Help**

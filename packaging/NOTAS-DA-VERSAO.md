@@ -119,7 +119,7 @@ manual is in **Help › HaradaER Handbook** (F1).
   every minute, outside your file. If it closes unexpectedly, the next time it opens it offers
   to recover the changes. The interval is in **Settings › Preferences › Recovery copy**.
 - **Spanish:** the whole interface and the manual in Spanish. Change the language in
-  **Settings › Preferences** (or **Help › Switch application language…**); it applies right away.
+  **Settings › Preferences** (or **Help › Switch Application Language…**); it applies right away.
 - **New menus**, the same on the three systems: File, Edit, Arrange, View, **Settings** (theme,
   bars, checking, Quick editing and Preferences) and Help. Right-clicking the drawing gives copy,
   paste, duplicate, delete, order, group and align.
@@ -135,8 +135,8 @@ manual is in **Help › HaradaER Handbook** (F1).
 - **Ctrl+D** duplicates again on Linux, where it did nothing before.
 - Small fixes: menu access keys (Alt+letter) without repeats, **Esc** clears the search fields,
   and message boxes have the system's pictures again (buttons stay text only).
-- To report a problem or suggest an improvement: **Help › Report a problem** or
-  **Help › Suggest an improvement**, inside the program.
+- To report a problem or suggest an improvement: **Help › Report a Problem** or
+  **Help › Suggest an Improvement**, inside the program.
 - Once a day, when opening, the program tells you if there's a new version (turn it off in
   **Settings › Preferences › Check when opening**). **Update and restart** installs the new
   version from the program itself, with no manual download.

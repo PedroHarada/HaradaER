@@ -205,7 +205,6 @@ ES: dict[str, str] = {
     "Salvar as alterações em {nome}?": "¿Guardar los cambios en {nome}?",
     "Salvo em {caminho}": "Guardado en {caminho}",
     "Não foi possível abrir o arquivo": "No se pudo abrir el archivo",
-    "O arquivo não existe mais.": "El archivo ya no existe.",
     "Não foi possível salvar o arquivo": "No se pudo guardar el archivo",
     "Sem permissão para gravar neste local.": "Sin permiso para escribir en esta ubicación.",
     "Já existe uma pasta com esse nome.": "Ya existe una carpeta con ese nombre.",
@@ -504,4 +503,46 @@ ES: dict[str, str] = {
     "Localizar no modelo": "Buscar en el modelo",
     "Rolar para a direita": "Desplazar a la derecha",
     "Rolar para a esquerda": "Desplazar a la izquierda",
+    "Tro&car tipo": "Cambiar &tipo",
+    "Adicionar &vértice": "Añadir &vértice",
+    "E&ndireitar linha": "Ende&rezar línea",
+    "&Fechar aviso": "&Cerrar aviso",
+    "Achado anterior": "Resultado anterior",
+    "Próximo achado": "Resultado siguiente",
+    "Conexão": "Conexión",
+    "Liga": "Une",
+    "Rótulo": "Etiqueta",
+    "Tipo SQL": "Tipo SQL",
+    "Elementos do modelo": "Elementos del modelo",
+    "Erros e avisos do modelo": "Errores y avisos del modelo",
+    "Faixa de ferramentas": "Barra de herramientas",
+    (
+        "O arquivo não existe mais nesse lugar: pode ter sido movido, renomeado ou apagado. "
+        "Procure-o de novo em Arquivo › Abrir…."
+    ): (
+        "El archivo ya no está en ese lugar: puede haber sido movido, renombrado o borrado. "
+        "Búsquelo de nuevo en Archivo › Abrir…."
+    ),
+    (
+        "O arquivo não é um modelo que o HaradaER consiga ler: o conteúdo não segue o formato do "
+        "TerraER. Confira se é o arquivo certo, ou abra-o no TerraER para ver se ele também "
+        "recusa."
+    ): (
+        "El archivo no es un modelo que HaradaER pueda leer: el contenido no sigue el formato de "
+        "TerraER. Compruebe que es el archivo correcto, o ábralo en TerraER para ver si también lo"
+        " rechaza."
+    ),
+    "O modelo está vazio. Escolha um elemento na faixa de ferramentas e clique no desenho.": (
+        "El modelo está vacío. Elija un elemento en la barra de herramientas y haga clic en el "
+        "dibujo."
+    ),
+    "O nome escolhido é de uma pasta, e não de um arquivo.": (
+        "El nombre elegido es de una carpeta, no de un archivo."
+    ),
+    "Ocorreu um erro ao ler o arquivo. Tente de novo em instantes.": (
+        "Ocurrió un error al leer el archivo. Inténtelo de nuevo en unos instantes."
+    ),
+    "Sem permissão para ler este arquivo. Copie-o para uma pasta sua e abra a cópia.": (
+        "Sin permiso para leer este archivo. Cópielo a una carpeta suya y abra la copia."
+    ),
 }

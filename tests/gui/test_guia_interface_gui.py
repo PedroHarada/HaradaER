@@ -214,3 +214,229 @@ def test_jan02_janela_fora_da_tela_volta_para_a_tela(qtbot):
 
 def test_jan01_titulo_com_travessao(janela):
     assert janela.windowTitle() == "Sem título[*] — HaradaER"
+
+
+# --- segunda revisão (1.7.1) -------------------------------------------------------------------
+
+
+def test_txt01_menus_em_ingles_em_title_case(qtbot):
+    """Em inglês, cada palavra principal começa com maiúscula; artigos, preposições e
+    conjunções curtas no meio ficam em minúscula."""
+    menores = {"a", "an", "the", "and", "or", "to", "as", "in", "of", "for", "on", "at", "by"}
+    set_language("en")
+    try:
+        janela = DocumentWindow()
+        qtbot.addWidget(janela)
+        for acao in _todas(janela):
+            palavras = acao.text().split("\t")[0].replace("&", "").replace("…", "").split()
+            for i, palavra in enumerate(palavras):
+                if palavra[0].isalpha() and (i == 0 or palavra.lower() not in menores):
+                    assert palavra[0].isupper(), acao.text()
+    finally:
+        set_language("pt")
+
+
+def test_men04_o_menu_do_botao_direito_tambem_esta_na_barra(janela):
+    """Trocar tipo e as ações de vértice ficam em Organizar, para quem usa o teclado."""
+    a = janela._editor.create("ent", 0, 0)
+    b = janela._editor.create("rel", 300, 0)
+    conexao = janela._editor.connect("llabelUm", a, b)
+    janela.diagram_scene.select_only(a)
+    assert janela.type_menu.isEnabled()
+    assert not janela.action_add_bend.isEnabled()
+    janela.type_menu.aboutToShow.emit()
+    assert len(janela.type_menu.actions()) > 1
+
+    janela.diagram_scene.select_only(conexao)
+    assert janela.action_add_bend.isEnabled() and not janela.action_remove_bend.isEnabled()
+    janela.action_add_bend.trigger()
+    assert len(conexao.points) == 3
+    assert janela.action_remove_bend.isEnabled() and janela.action_straighten.isEnabled()
+    janela.action_remove_bend.trigger()
+    assert len(conexao.points) == 2
+    janela.action_add_bend.trigger()
+    janela.action_straighten.trigger()
+    assert len(conexao.points) == 2
+
+
+def test_dia04_erro_ao_abrir_explica_sem_texto_tecnico(janela, monkeypatch, tmp_path):
+    from PySide6.QtWidgets import QMessageBox
+
+    caixas = []
+    monkeypatch.setattr(QMessageBox, "critical", lambda pai, t, texto: caixas.append(texto))
+    assert not janela.load(tmp_path / "nao-existe.xml")
+    assert "Errno" not in caixas[0] and "Arquivo › Abrir" in caixas[0]
+    ruim = tmp_path / "ruim.xml"
+    ruim.write_text("isto não é XML", encoding="utf-8")
+    assert not janela.load(ruim)
+    assert "formato do TerraER" in caixas[1]
+
+
+def test_ace03_cores_de_erro_e_aviso_com_contraste(qtbot):
+    from PySide6.QtGui import QColor
+
+    from haradaer.gui.scene.items import WARNING_COLOR, issue_text_color, problem_color
+    from haradaer.gui.theme import DARK, LIGHT
+
+    def luz(cor: QColor) -> float:
+        def canal(c: float) -> float:
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+        r, g, b = canal(cor.redF()), canal(cor.greenF()), canal(cor.blueF())
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    def contraste(a: QColor, b: QColor) -> float:
+        claro, escuro = sorted((luz(a), luz(b)), reverse=True)
+        return (claro + 0.05) / (escuro + 0.05)
+
+    for tema in (LIGHT, DARK):
+        # gráficos (contorno, linha): 3:1; texto: 4,5:1
+        assert contraste(WARNING_COLOR, tema.canvas) >= 3, tema.name
+        assert contraste(problem_color(tema), tema.canvas) >= 3, tema.name
+        for aviso in (True, False):
+            assert contraste(issue_text_color(tema, aviso), tema.canvas) >= 4.5, tema.name
+
+
+def test_ace04_conexao_com_erro_nao_fica_so_na_cor(janela):
+    """Além do vermelho, a conexão com erro ganha um "!" desenhado no meio."""
+    from PySide6.QtGui import QImage, QPainter
+
+    a = janela._editor.create("ent", 0, 0)
+    b = janela._editor.create("ent", 300, 0)
+    conexao = janela._editor.connect("llabelUm", a, b)  # entidade com entidade: erro
+    item = janela.diagram_scene.item_for(conexao)
+    assert item.problem
+    marcas = []
+    original = item._paint_problem_mark
+    item._paint_problem_mark = lambda p, t: (marcas.append(1), original(p, t))
+    imagem = QImage(400, 200, QImage.Format.Format_ARGB32)
+    pintor = QPainter(imagem)
+    item.paint(pintor, None)
+    pintor.end()
+    assert marcas
+
+
+def test_dia05_avisos_de_abertura_na_faixa_e_nao_em_caixa(janela, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    caixas = []
+    for nome in ("information", "warning"):
+        monkeypatch.setattr(QMessageBox, nome, lambda *a, **k: caixas.append(a))
+    janela._report_converted_texts([("t", "um texto")])
+    assert caixas == [] and not janela.notice.isHidden()
+    assert janela.notice.items[0][0] == "Textos convertidos"
+    janela.notice.close_button.click()
+    assert janela.notice.isHidden() and janela.notice.items == []
+
+
+def test_ace06_botoes_dos_paineis_com_24_pixels(janela, qtbot):
+    janela.show()
+    qtbot.waitExposed(janela)
+    botoes = [
+        b
+        for b in janela.inspector_dock.findChildren(QAbstractButton)
+        if b.objectName().startswith("qt_dockwidget_")
+    ]
+    assert botoes
+    for botao in botoes:
+        assert botao.width() >= 24 and botao.height() >= 24
+
+
+def test_bus03_busca_do_inspetor_com_anterior_e_proximo(janela):
+    nomes = []
+    for i, nome in enumerate(("Aluno", "Curso", "Turma")):
+        no = janela._editor.create("ent", i * 200, 0)
+        janela._editor.rename(no, nome)
+        nomes.append(no)
+    vistos = []
+    janela.inspector.locate_requested.connect(vistos.append)
+    janela.inspector.search.setText("u")  # as três têm "u"
+    assert janela.inspector.next_button.isEnabled()
+    janela.inspector.find_next()
+    janela.inspector.find_next()
+    janela.inspector.find_previous()
+    assert vistos == [nomes[0], nomes[1], nomes[0]]
+    assert janela.inspector.status.text() == "1 de 3"
+    janela.inspector.find_previous()  # do primeiro, volta ao último
+    assert vistos[-1] is nomes[2]
+
+
+def test_jan04_inspetor_vazio_explica_o_que_fazer(janela):
+    assert not janela.inspector.empty_label.isHidden()
+    assert janela.inspector.tree.isHidden()
+    janela._editor.create("ent", 0, 0)
+    assert janela.inspector.empty_label.isHidden()
+    assert not janela.inspector.tree.isHidden()
+
+
+def test_ace07_fonte_da_faixa_segue_a_do_sistema(janela):
+    from haradaer.gui.tool_strip import BUTTON_STYLE, button_style
+
+    assert "8pt" not in BUTTON_STYLE
+    from PySide6.QtWidgets import QApplication
+
+    tamanho = QApplication.font().pointSizeF() * 0.85
+    assert f"font-size: {tamanho:.1f}pt" in button_style()
+
+
+def test_ace02_arvores_e_campos_de_propriedades_com_nome(janela):
+    assert janela.inspector.tree.accessibleName()
+    assert janela.messages.tree.accessibleName()
+    propriedades = janela.properties
+    for campo in (propriedades.attribute_type, propriedades.connection_type, propriedades.name):
+        assert campo.accessibleName()
+    assert janela.tool_strip.accessibleName()
+
+
+def test_tec04_faixa_de_ferramentas_e_uma_parada_so_no_tab(janela, qtbot):
+    """Só um botão da faixa fica no Tab; setas, Home e End levam a parada entre eles. (Sob o
+    pytest a janela não recebe foco de verdade: o teste confere onde fica a parada.)"""
+    from PySide6.QtCore import Qt
+
+    botoes = list(janela.tool_strip._botoes.values())
+
+    def paradas():
+        return [b for b in botoes if b.focusPolicy() & Qt.FocusPolicy.TabFocus]
+
+    assert paradas() == [botoes[0]]
+    assert not janela.tool_strip.scroll.focusPolicy() & Qt.FocusPolicy.TabFocus
+    janela._editor.create("ent", 0, 0)  # com seleção, End também é Enviar para trás
+    qtbot.keyClick(botoes[0], Qt.Key.Key_End)
+    assert paradas() == [botoes[-1]]
+    qtbot.keyClick(botoes[-1], Qt.Key.Key_Left)
+    assert paradas() == [botoes[-2]]
+    qtbot.keyClick(botoes[-2], Qt.Key.Key_Home)
+    assert paradas() == [botoes[0]]
+
+
+def test_ace01_faixa_de_aviso_segue_a_paleta_do_tema(janela):
+    """As cores da faixa saem da paleta em uso; o texto continua legível sobre o fundo."""
+    from PySide6.QtGui import QColor, QPalette
+
+    from haradaer.gui.notice import contrast, notice_colors
+
+    for janela_cor, texto, destaque in (
+        ("#efefef", "#000000", "#2864dc"),
+        ("#2b2d30", "#dcdcdc", "#5b9bff"),
+        ("#000000", "#ffffff", "#ffff00"),  # alto contraste
+    ):
+        paleta = QPalette()
+        paleta.setColor(QPalette.ColorRole.Window, QColor(janela_cor))
+        paleta.setColor(QPalette.ColorRole.WindowText, QColor(texto))
+        paleta.setColor(QPalette.ColorRole.Highlight, QColor(destaque))
+        cores = notice_colors(paleta)
+        fundo = QColor(cores["fundo"])
+        assert cores["texto"] == texto
+        assert cores["fundo"] != janela_cor  # misturado com o destaque, diferente da janela
+        assert contrast(QColor(texto), fundo) >= 4.5
+        borda = QColor(cores["destaque"])
+        assert contrast(borda, fundo) >= 3 and contrast(borda, QColor(janela_cor)) >= 3
+
+
+def test_ace02_faixa_de_aviso_anuncia_ao_leitor_de_tela(janela, monkeypatch):
+    from PySide6.QtGui import QAccessible
+
+    eventos = []
+    monkeypatch.setattr(QAccessible, "updateAccessibility", lambda e: eventos.append(e.type()))
+    janela.notice.add("Título", "texto")
+    assert QAccessible.Event.Alert in eventos

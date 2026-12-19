@@ -43,10 +43,10 @@ def test_janela_em_ingles(qtbot):
     janela = DocumentWindow()
     qtbot.addWidget(janela)
     assert _menus(janela) == ["&File", "&Edit", "Arran&ge", "&View", "&Settings", "&Help"]
-    assert janela.report_action.text() == "&Report a problem…"
+    assert janela.report_action.text() == "&Report a Problem…"
     assert janela.windowTitle() == "Untitled[*] — HaradaER"
     assert janela.action_save.text() == "&Save"
-    assert janela.inspector_dock.windowTitle() == "Object inspector"
+    assert janela.inspector_dock.windowTitle() == "Object Inspector"
     assert janela.messages.status.text() == "No problems in the model."
     curtos = [a.text() for a in janela._tool_actions.values()]
     assert "Select" in curtos and "Weak ent." in curtos

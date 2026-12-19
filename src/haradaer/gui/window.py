@@ -20,12 +20,15 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QToolBar,
     QToolButton,
+    QVBoxLayout,
+    QWidget,
 )
 
 import haradaer
 from haradaer.core import io
 from haradaer.core.commands import (
     PASTE_OFFSET,
+    connection_path,
     convert_free_texts,
     fix_attribute_types_command,
     invalid_attribute_types,
@@ -34,7 +37,7 @@ from haradaer.core.commands import (
 )
 from haradaer.core.errors import ArquivoInvalidoError
 from haradaer.core.figures.factory import KINDS
-from haradaer.core.figures.types import NodeFigure
+from haradaer.core.figures.types import ConnectionFigure, NodeFigure
 from haradaer.core.model.document import Document
 from haradaer.core.model.element import Element
 from haradaer.core.rules import (
@@ -51,6 +54,7 @@ from haradaer.gui.export import EXPORT_FORMATS, EmptyDiagramError, export_diagra
 from haradaer.gui.inspector import ObjectInspector, display_name
 from haradaer.gui.manual_dialog import ManualDialog, manual_path
 from haradaer.gui.messages import OFF_TEXT, MessagesPanel
+from haradaer.gui.notice import NoticeBar
 from haradaer.gui.palette import CONNECTIONS, ELEMENTS, TEXTS
 from haradaer.gui.preferences_dialog import PreferencesDialog
 from haradaer.gui.properties import PropertiesPanel
@@ -63,7 +67,7 @@ from haradaer.gui.retranslate import (
     retranslate_widgets,
 )
 from haradaer.gui.scene import DiagramScene
-from haradaer.gui.scene.items import WARNING_COLOR
+from haradaer.gui.scene.items import issue_text_color
 from haradaer.gui.settings import (
     RecentFiles,
     quick_edit_enabled,
@@ -93,7 +97,7 @@ from haradaer.gui.tool_icons import (
 from haradaer.gui.tool_strip import ToolStrip
 from haradaer.gui.updates import UpdateChecker
 from haradaer.gui.verification import issue_count, name_of, pairs_text, summary_text
-from haradaer.gui.view import INVALID_COLOR, SELECT, DiagramView, Tool
+from haradaer.gui.view import SELECT, DiagramView, Tool
 from haradaer.i18n import LANGUAGES, LOCALES, N_, _, language, set_language
 
 TITLE = "HaradaER"
@@ -114,6 +118,34 @@ _SAVE_ERRORS = {
     errno.ENOSPC: N_("Não há espaço livre no disco."),
     errno.EROFS: N_("O disco é somente leitura."),
 }
+
+
+def open_error_text(erro: Exception) -> str:
+    """Explica no idioma da interface por que o arquivo não abriu e o que fazer (DIA-04); o
+    texto técnico, quando ajuda, vai embaixo como detalhe."""
+    if isinstance(erro, ArquivoInvalidoError):
+        motivo = _(
+            "O arquivo não é um modelo que o HaradaER consiga ler: o conteúdo não segue o"
+            " formato do TerraER. Confira se é o arquivo certo, ou abra-o no TerraER para ver"
+            " se ele também recusa."
+        )
+        return _("{motivo}\n\nDetalhe: {detalhe}").format(motivo=motivo, detalhe=erro)
+    if isinstance(erro, FileNotFoundError):
+        motivo = _(
+            "O arquivo não existe mais nesse lugar: pode ter sido movido, renomeado ou apagado."
+            " Procure-o de novo em Arquivo › Abrir…."
+        )
+    elif isinstance(erro, PermissionError):
+        motivo = _(
+            "Sem permissão para ler este arquivo. Copie-o para uma pasta sua e abra a cópia."
+        )
+    elif isinstance(erro, IsADirectoryError):
+        motivo = _("O nome escolhido é de uma pasta, e não de um arquivo.")
+    else:
+        motivo = _("Ocorreu um erro ao ler o arquivo. Tente de novo em instantes.")
+    if isinstance(erro, OSError) and erro.strerror:
+        return _("{motivo}\n\nDetalhe: {detalhe}").format(motivo=motivo, detalhe=erro.strerror)
+    return motivo
 
 
 class _ZoomField(QLineEdit):
@@ -165,7 +197,15 @@ class DocumentWindow(QMainWindow):
         self._paste_count = 0
         self.diagram_scene = DiagramScene()
         self.view = DiagramView(self.diagram_scene)
-        self.setCentralWidget(self.view)
+        self.notice = NoticeBar()  # avisos que só informam, dentro da janela (DIA-05)
+        self.notice.refresh_style(current_theme().is_dark)
+        centro = QWidget()
+        coluna = QVBoxLayout(centro)
+        coluna.setContentsMargins(0, 0, 0, 0)
+        coluna.setSpacing(0)
+        coluna.addWidget(self.notice)
+        coluna.addWidget(self.view, 1)
+        self.setCentralWidget(centro)
         self.resize(960, 640)
         self._tool_actions: dict[Tool, QAction] = {}
         self._manual: ManualDialog | None = None
@@ -339,6 +379,17 @@ class DocumentWindow(QMainWindow):
             alinhar.addAction(acao)
             if modo == "right":
                 alinhar.addSeparator()
+        # O que o botão direito faz sobre um elemento ou uma conexão também fica aqui, para
+        # quem usa o teclado (MEN-04)
+        organizar.addSeparator()
+        self.type_menu = organizar.addMenu(_("Tro&car tipo"))
+        self.type_menu.aboutToShow.connect(self._fill_type_menu)
+        self.action_add_bend = self._action(_("Adicionar &vértice"), None, self._add_bend)
+        self.action_remove_bend = self._action(_("&Remover vértice"), None, self._remove_bend)
+        self.action_straighten = self._action(_("E&ndireitar linha"), None, self._straighten)
+        organizar.addActions(
+            [self.action_add_bend, self.action_remove_bend, self.action_straighten]
+        )
 
         exibir = self.menuBar().addMenu(_("E&xibir"))
         self.view_menu = exibir
@@ -618,6 +669,8 @@ class DocumentWindow(QMainWindow):
                     nome = _(texto).format(painel=dock.windowTitle())
                     botao.setAccessibleName(nome)
                     botao.setToolTip(nome)
+                    # alvo de pelo menos 24 x 24 (ACE-06); o Qt os desenha com 18 x 14
+                    botao.setMinimumSize(24, 24)
 
     def _build_toolbar(self) -> None:
         """Uma faixa no alto com todas as ferramentas, que rola na horizontal (`ToolStrip`).
@@ -672,6 +725,8 @@ class DocumentWindow(QMainWindow):
         if tema.name in self.theme_actions:
             self.theme_actions[tema.name].setChecked(True)
         self.tool_strip.refresh_style()
+        self.notice.refresh_style(tema.is_dark)
+        self._refresh_issues()  # as cores de erro e aviso dependem do tema (ACE-03)
         for tool, acao in self._tool_actions.items():
             if tool.kind == "create":
                 acao.setIcon(element_icon(tool.tag))
@@ -755,6 +810,7 @@ class DocumentWindow(QMainWindow):
         return self.path is None and not self._editor.history.is_dirty
 
     def _attach(self, documento: Document, caminho: Path | None) -> None:
+        self.notice.clear()  # os avisos eram do arquivo anterior
         self.path = caminho
         self._editor = Editor(documento)
         self._editor.history.subscribe(self._history_changed)
@@ -770,7 +826,9 @@ class DocumentWindow(QMainWindow):
             documento = io.load(caminho)
         except (ArquivoInvalidoError, OSError) as erro:
             QMessageBox.critical(
-                self, _("Não foi possível abrir o arquivo"), f"{caminho.name}\n\n{erro}"
+                self,
+                _("Não foi possível abrir o arquivo"),
+                f"{caminho.name}\n\n{open_error_text(erro)}",
             )
             return False
         livres = remove_free_connections(documento)  # RF-25: antes de mostrar o modelo
@@ -800,8 +858,7 @@ class DocumentWindow(QMainWindow):
         linhas = [f"• {ponta(a)} ↔ {ponta(b)}" for a, b in pontas[:10]]
         if len(pontas) > 10:
             linhas.append(_("… e mais {n}").format(n=len(pontas) - 10))
-        QMessageBox.information(
-            self,
+        self.notice.add(
             _("Conexões livres apagadas"),
             (
                 _(
@@ -833,8 +890,7 @@ class DocumentWindow(QMainWindow):
         linhas = [linha(tag, texto) for tag, texto in textos[:10]]
         if len(textos) > 10:
             linhas.append(_("… e mais {n}").format(n=len(textos) - 10))
-        QMessageBox.information(
-            self,
+        self.notice.add(
             _("Textos convertidos"),
             (
                 _(
@@ -863,8 +919,7 @@ class DocumentWindow(QMainWindow):
         if len(invalidos) > 10:
             linhas.append(_("… e mais {n}").format(n=len(invalidos) - 10))
         self._editor.history.execute(fix_attribute_types_command(self._editor.document))
-        QMessageBox.warning(
-            self,
+        self.notice.add(
             _("Tipos de atributo inválidos"),
             _(
                 "Estes atributos tinham um tipo que o TerraER não reconhece e passaram a usar o"
@@ -881,7 +936,9 @@ class DocumentWindow(QMainWindow):
             documento = io.load(sobra.copy)
         except (ArquivoInvalidoError, OSError) as erro:
             QMessageBox.critical(
-                self, _("Não foi possível recuperar o modelo"), f"{sobra.copy.name}\n\n{erro}"
+                self,
+                _("Não foi possível recuperar o modelo"),
+                f"{sobra.copy.name}\n\n{open_error_text(erro)}",
             )
             return False
         self._attach(documento, sobra.original)
@@ -984,7 +1041,7 @@ class DocumentWindow(QMainWindow):
             QMessageBox.critical(
                 self,
                 _("Não foi possível abrir o arquivo"),
-                f"{caminho}\n\n" + _("O arquivo não existe mais."),
+                f"{caminho}\n\n" + open_error_text(FileNotFoundError()),
             )
             return
         self.open_path_requested.emit(caminho)
@@ -1073,6 +1130,13 @@ class DocumentWindow(QMainWindow):
         self.action_group.setEnabled(varios)
         self.action_ungroup.setEnabled(any(f.tag == "g" for f in selecao))
         self.align_menu.setEnabled(varios)
+        no = self._selected_node()
+        self.type_menu.setEnabled(no is not None and len(node_type_family(no.tag)) > 1)
+        conexao = self._selected_connection()
+        self.action_add_bend.setEnabled(conexao is not None)
+        com_vertice = conexao is not None and len(conexao.points) > 2
+        self.action_remove_bend.setEnabled(com_vertice)
+        self.action_straighten.setEnabled(com_vertice)
         for acao in self.align_actions.values():
             acao.setEnabled(varios)
         tem_desenho = bool(self._editor.document.figures)
@@ -1081,6 +1145,65 @@ class DocumentWindow(QMainWindow):
         self.action_export.setEnabled(tem_desenho)
         self.action_copy_image.setEnabled(tem_desenho)
         self._update_paste_action()
+
+    def _selected_connection(self) -> ConnectionFigure | None:
+        selecao = self.diagram_scene.selected_figures()
+        if len(selecao) == 1 and isinstance(selecao[0], ConnectionFigure):
+            return selecao[0]
+        return None
+
+    def _selected_node(self) -> NodeFigure | None:
+        selecao = self.diagram_scene.selected_figures()
+        if len(selecao) == 1 and isinstance(selecao[0], NodeFigure):
+            return selecao[0]
+        return None
+
+    def _fill_type_menu(self) -> None:
+        """Organizar › Trocar tipo: os tipos da família do elemento selecionado."""
+        self.type_menu.clear()
+        no = self._selected_node()
+        if no is None:
+            return
+        for tag in node_type_family(no.tag):
+            acao = self.type_menu.addAction(_(KINDS[tag].label))
+            acao.setCheckable(True)
+            acao.setChecked(tag == no.tag)
+            acao.triggered.connect(lambda _x=False, t=tag, n=no: self.view.change_type(n, t))
+
+    def _add_bend(self) -> None:
+        """Um vértice no meio do trecho mais longo da conexão selecionada."""
+        conexao = self._selected_connection()
+        if conexao is None:
+            return
+        caminho = connection_path(conexao)
+        trecho = max(
+            range(len(caminho) - 1),
+            key=lambda i: (
+                (caminho[i + 1][0] - caminho[i][0]) ** 2 + (caminho[i + 1][1] - caminho[i][1]) ** 2
+            ),
+        )
+        (x1, y1), (x2, y2) = caminho[trecho], caminho[trecho + 1]
+        ponto = (self.view.snap((x1 + x2) / 2), self.view.snap((y1 + y2) / 2))
+        self._editor.add_bend(conexao, trecho, ponto)
+
+    def _remove_bend(self) -> None:
+        """Tira o vértice mais perto do meio da conexão selecionada."""
+        conexao = self._selected_connection()
+        if conexao is None or len(conexao.points) <= 2:
+            return
+        caminho = connection_path(conexao)
+        mx = (caminho[0][0] + caminho[-1][0]) / 2
+        my = (caminho[0][1] + caminho[-1][1]) / 2
+        indice = min(
+            range(1, len(caminho) - 1),
+            key=lambda i: (caminho[i][0] - mx) ** 2 + (caminho[i][1] - my) ** 2,
+        )
+        self._editor.remove_bend(conexao, indice - 1)  # índice entre os vértices, sem as pontas
+
+    def _straighten(self) -> None:
+        conexao = self._selected_connection()
+        if conexao is not None:
+            self._editor.straighten(conexao)
 
     def _update_paste_action(self) -> None:
         if not shiboken6.isValid(self):
@@ -1222,7 +1345,7 @@ class DocumentWindow(QMainWindow):
             botao.setToolTip(
                 summary_text(problemas, avisos, display_name) or _("Nenhum problema no modelo.")
             )
-            cor = INVALID_COLOR if problemas else WARNING_COLOR if avisos else None
+            cor = issue_text_color(current_theme(), not problemas) if problemas or avisos else None
         botao.setStyleSheet(f"color: {cor.name()};" if cor is not None else "")
 
     def show_messages(self) -> None:
@@ -1271,6 +1394,7 @@ class DocumentWindow(QMainWindow):
         # a tecla na dica, sem gravar nada: outra janela pode ter a Edição rápida diferente
         self._tool_tips(self.action_quick_edit.isChecked())
         self.tool_strip.refresh_names()
+        self.inspector.refresh_texts()
         if self._manual is not None:
             self._manual.show_language(language())
         for dialogo in self.findChildren(ShortcutsDialog):

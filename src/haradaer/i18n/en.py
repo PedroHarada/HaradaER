@@ -55,10 +55,10 @@ EN: dict[str, str] = {
     "&Arquivo": "&File",
     "&Novo": "&New",
     "&Abrir…": "&Open…",
-    "Abrir &recente": "Open &recent",
+    "Abrir &recente": "Open &Recent",
     "&Salvar": "&Save",
-    "Salvar &como…": "Save &as…",
-    "Exportar &desenho…": "Export &drawing…",
+    "Salvar &como…": "Save &As…",
+    "Exportar &desenho…": "Export &Drawing…",
     "&Fechar": "&Close",
     "Sa&ir": "&Quit",
     "Nenhum arquivo recente": "No recent files",
@@ -71,29 +71,29 @@ EN: dict[str, str] = {
     "C&olar": "&Paste",
     "D&uplicar": "Dupl&icate",
     "E&xcluir": "&Delete",
-    "&Selecionar tudo": "Select &all",
-    "Selecionar do &mesmo tipo": "Select same &kind",
+    "&Selecionar tudo": "Select &All",
+    "Selecionar do &mesmo tipo": "Select Same &Kind",
     "&Localizar…": "&Find…",
-    "Copiar como ima&gem": "Copy as &image",
+    "Copiar como ima&gem": "Copy as &Image",
     "&Organizar": "Arran&ge",
-    "&Trazer para a frente": "Bring to &front",
-    "&Enviar para trás": "Send to &back",
+    "&Trazer para a frente": "Bring to &Front",
+    "&Enviar para trás": "Send to &Back",
     "A&grupar": "&Group",
     "&Desagrupar": "&Ungroup",
     "&Alinhar": "A&lign",
     "À &esquerda": "&Left",
-    "Centro &horizontal": "&Horizontal center",
+    "Centro &horizontal": "&Horizontal Center",
     "À &direita": "&Right",
     "No &topo": "&Top",
-    "Centro &vertical": "&Vertical center",
+    "Centro &vertical": "&Vertical Center",
     "Na &base": "&Bottom",
     "E&xibir": "&View",
-    "&Ampliar": "Zoom &in",
-    "&Reduzir": "Zoom &out",
-    "&Tamanho real": "&Actual size",
-    "A&justar à janela": "&Fit to window",
-    "&Verificar modelo": "&Check model",
-    "Avisos de &estrutura": "St&ructure warnings",
+    "&Ampliar": "Zoom &In",
+    "&Reduzir": "Zoom &Out",
+    "&Tamanho real": "&Actual Size",
+    "A&justar à janela": "&Fit to Window",
+    "&Verificar modelo": "&Check Model",
+    "Avisos de &estrutura": "St&ructure Warnings",
     "Laranja: o que a teoria do modelo ER pede além das ligações (entidade sem chave,"
     " relacionamento com um participante só…)": "Orange: what ER model theory asks for beyond"
     " the links (entity without a key, relationship with a single participant…)",
@@ -102,14 +102,14 @@ EN: dict[str, str] = {
     "&Escuro": "&Dark",
     "Do &sistema (qt6ct)": "&System (qt6ct)",
     "Idioma": "Language",
-    "&Remover vértice": "&Remove vertex",
-    "&Adicionar vértice aqui": "&Add vertex here",
-    "&Endireitar linha": "&Straighten line",
+    "&Remover vértice": "&Remove Vertex",
+    "&Adicionar vértice aqui": "&Add Vertex Here",
+    "&Endireitar linha": "&Straighten Line",
     # --- painéis e barra de ferramentas -----------------------------------------------------
-    "&Inspetor de objetos": "O&bject inspector",
+    "&Inspetor de objetos": "O&bject Inspector",
     "&Propriedades": "&Properties",
     "&Mensagens": "&Messages",
-    "Inspetor de objetos": "Object inspector",
+    "Inspetor de objetos": "Object Inspector",
     "Propriedades": "Properties",
     "Mensagens": "Messages",
     "Ferramentas": "Tools",
@@ -185,7 +185,7 @@ EN: dict[str, str] = {
     "Renomear": "Rename",
     "Trazer para a frente": "Bring to front",
     "Enviar para trás": "Send to back",
-    "Mudar tipo": "Change type",
+    "Mudar tipo": "Change Type",
     "Mudar anulabilidade": "Change nullability",
     "Mudar rótulo": "Change label",
     "Mudar tipo de conexão": "Change connection type",
@@ -207,9 +207,8 @@ EN: dict[str, str] = {
     "Modelos do TerraER (*.xml);;Todos os arquivos (*)": "TerraER models (*.xml);;All files (*)",
     "Salvar as alterações em {nome}?": "Save the changes to {nome}?",
     "Salvo em {caminho}": "Saved to {caminho}",
-    "Não foi possível abrir o arquivo": "Could not open the file",
-    "O arquivo não existe mais.": "The file no longer exists.",
-    "Não foi possível salvar o arquivo": "Could not save the file",
+    "Não foi possível abrir o arquivo": "Could Not Open the File",
+    "Não foi possível salvar o arquivo": "Could Not Save the File",
     "Sem permissão para gravar neste local.": "No permission to write to this location.",
     "Já existe uma pasta com esse nome.": "A folder with this name already exists.",
     "A pasta de destino não existe.": "The destination folder does not exist.",
@@ -217,14 +216,14 @@ EN: dict[str, str] = {
     "O disco é somente leitura.": "The disk is read-only.",
     "Ocorreu um erro ao gravar o arquivo.": "An error occurred while writing the file.",
     "{motivo}\n\nDetalhe: {detalhe}": "{motivo}\n\nDetail: {detalhe}",
-    "Tipos de atributo inválidos": "Invalid attribute types",
+    "Tipos de atributo inválidos": "Invalid Attribute Types",
     "Estes atributos tinham um tipo que o TerraER não reconhece e passaram a usar o tipo padrão."
     " O TerraER abriria o arquivo, mas não conseguiria salvá-lo.": "These attributes had a type"
     " that TerraER does not recognize and now use the default type. TerraER would open the"
     " file, but could not save it.",
     "… e mais {n}": "… and {n} more",
     # Conexão livre (RF-25)
-    "Conexões livres apagadas": "Free connections deleted",
+    "Conexões livres apagadas": "Free Connections Deleted",
     "O HaradaER não usa a conexão livre, que não tem significado no modelo ER."
     " Foi apagada 1 deste arquivo, entre:": (
         "HaradaER doesn't use the free connection, which has no meaning in the ER model."
@@ -243,7 +242,7 @@ EN: dict[str, str] = {
     "Textos": "Texts",
     "Criar texto": "Create text",
     "Editar texto": "Edit text",
-    "Textos convertidos": "Texts converted",
+    "Textos convertidos": "Texts Converted",
     "{link} ({tecla}+clique abre)": "{link} ({tecla}+click opens it)",
     "{tecla}+clique marca ou desmarca a tarefa": "{tecla}+click checks or unchecks the task",
     "Marcar tarefa": "Check task",
@@ -264,13 +263,13 @@ EN: dict[str, str] = {
         " {n} texts in this file became Texts, in the same place and with the same font:"
     ),
     # --- exportar e copiar -------------------------------------------------------------------
-    "Exportar desenho": "Export drawing",
+    "Exportar desenho": "Export Drawing",
     "Imagem PNG": "PNG image",
     "Imagem JPG": "JPG image",
     "Desenho vetorial SVG": "SVG vector drawing",
     "Documento PDF": "PDF document",
     "O desenho está vazio.": "The drawing is empty.",
-    "Não foi possível exportar o desenho": "Could not export the drawing",
+    "Não foi possível exportar o desenho": "Could Not Export the Drawing",
     "Exportado para {caminho}": "Exported to {caminho}",
     "não foi possível gravar {caminho}": "could not write {caminho}",
     "formato não suportado: {formato}": "unsupported format: {formato}",
@@ -319,21 +318,21 @@ EN: dict[str, str] = {
     "o arquivo não tem nenhum elemento": "the file has no elements",
     # Ajuda (RF-21)
     "Aj&uda": "&Help",
-    "&Relatar um problema…": "&Report a problem…",
-    "&Sugerir uma melhoria…": "&Suggest an improvement…",
-    "Abrir no navegador": "Open in browser",
+    "&Relatar um problema…": "&Report a Problem…",
+    "&Sugerir uma melhoria…": "&Suggest an Improvement…",
+    "Abrir no navegador": "Open in Browser",
     "Não foi possível abrir o navegador. Copie este endereço:": (
         "The browser couldn't be opened. Copy this address:"
     ),
     # Atualizações (RF-22)
-    "Verificar &atualizações": "Check for &updates",
+    "Verificar &atualizações": "Check for &Updates",
     "Verificar ao a&brir": "Check when &opening",
-    "Versão nova": "New version",
+    "Versão nova": "New Version",
     "O HaradaER {nova} está disponível (você tem a {atual}).": (
         "HaradaER {nova} is available (you have {atual})."
     ),
     "&Baixar": "&Download",
-    "Agora &não": "&Not now",
+    "Agora &não": "&Not Now",
     "Atualizações": "Updates",
     "Você já tem a versão mais recente ({atual}).": (
         "You already have the latest version ({atual})."
@@ -341,15 +340,15 @@ EN: dict[str, str] = {
     "Não foi possível verificar agora (sem internet ou o GitHub não respondeu).": (
         "Couldn't check right now (no internet, or GitHub didn't respond)."
     ),
-    "Atualizar e &reiniciar": "Update and &restart",
+    "Atualizar e &reiniciar": "Update and &Restart",
     "Baixando o HaradaER {versao}…": "Downloading HaradaER {versao}…",
     "Conferindo a versão nova…": "Checking the new version…",
     "O HaradaER {versao} está pronto.": "HaradaER {versao} is ready.",
     "Se continuar agora, a atualização é instalada quando você fechar o HaradaER.": (
         "If you keep working now, the update is installed when you close HaradaER."
     ),
-    "&Reiniciar agora": "&Restart now",
-    "Ao &fechar": "When I &close",
+    "&Reiniciar agora": "&Restart Now",
+    "Ao &fechar": "When I &Close",
     "HaradaER atualizado para a {versao}.": "HaradaER updated to {versao}.",
     "Atualização cancelada.": "Update canceled.",
     "Cancelar": "Cancel",
@@ -380,7 +379,7 @@ EN: dict[str, str] = {
     "Não foi possível trocar o programa ({erro}).": "Couldn't replace the program ({erro}).",
     "Não foi possível verificar agora ({erro}).": "Couldn't check right now ({erro}).",
     # Edição rápida
-    "Edição rápid&a": "Quick edit&ing",
+    "Edição rápid&a": "Quick Edit&ing",
     "Atalhos de uma tecla para as ferramentas ({teclas})": "One-key shortcuts for the tools"
     " ({teclas})",
     "Espaço cria um elemento: escolha antes um elemento.": (
@@ -389,8 +388,8 @@ EN: dict[str, str] = {
     "Ponha o mouse sobre o desenho.": "Put the mouse over the drawing.",
     "{conexao} não liga {a} e {b}.": "{conexao} doesn't connect {a} and {b}.",
     # Atalhos do teclado
-    "Atalhos do &teclado": "&Keyboard shortcuts",
-    "Atalhos do teclado": "Keyboard shortcuts",
+    "Atalhos do &teclado": "&Keyboard Shortcuts",
+    "Atalhos do teclado": "Keyboard Shortcuts",
     "Buscar atalho": "Search shortcuts",
     "Edição rápida (Ctrl+Shift+E)": "Quick editing (Ctrl+Shift+E)",
     "Ação": "Action",
@@ -422,8 +421,8 @@ EN: dict[str, str] = {
     "Tirar um vértice": "Remove a bend",
     "Duplo clique no vértice": "Double-click the bend",
     # Trocar tipo
-    "Trocar tipo": "Change type",
-    "Trocar &tipo": "Change &type",
+    "Trocar tipo": "Change Type",
+    "Trocar &tipo": "Change &Type",
     "Ao virar {tipo}, o elemento perde {perdas}. Trocar mesmo assim?": (
         "As {tipo}, the element loses {perdas}. Change anyway?"
     ),
@@ -432,7 +431,7 @@ EN: dict[str, str] = {
     # Preferências e barra de comandos
     "&Preferências…": "Preference&s…",
     "Preferências": "Preferences",
-    "Verificar &agora": "Check &now",
+    "Verificar &agora": "Check &Now",
     "Você tem a {atual}.": "You have {atual}.",
     "No máximo uma vez por dia, no GitHub.": "At most once a day, on GitHub.",
     # Sobre, tela cheia e menu Janela (macOS)
@@ -444,7 +443,7 @@ EN: dict[str, str] = {
     "Software livre, sob a licença GNU GPL versão 3.": (
         "Free software, under the GNU GPL version 3 license."
     ),
-    "Tela c&heia": "Full &screen",
+    "Tela c&heia": "Full &Screen",
     # Zoom digitado, contagem de erros e Restaurar padrões
     "Digite a porcentagem e tecle Enter": "Type the percentage and press Enter",
     "erro": "error",
@@ -455,20 +454,20 @@ EN: dict[str, str] = {
     "Restaurar": "Restore",
     "&Configurações": "&Settings",
     "&Tema": "T&heme",
-    "Mostrar &faixa de ferramentas": "Show &tool strip",
-    "Mostrar &barra de status": "Show status &bar",
-    "&Restaurar todos os padrões": "&Restore all defaults",
+    "Mostrar &faixa de ferramentas": "Show &Tool Strip",
+    "Mostrar &barra de status": "Show Status &Bar",
+    "&Restaurar todos os padrões": "&Restore All Defaults",
     "A verificação está desligada (Configurações › Verificar modelo).": (
         "Checking is off (Settings › Check model)."
     ),
-    "Trocar o &idioma…": "Switch application &language…",
+    "Trocar o &idioma…": "Switch Application &Language…",
     "&Manual do HaradaER": "HaradaER &Handbook",
     "Manual do HaradaER": "HaradaER Handbook",
     "Buscar no manual": "Search the handbook",
     "&Anterior": "&Previous",
     "Pró&ximo": "&Next",
     "{atual} de {total}": "{atual} of {total}",
-    "D&esmarcar tudo": "Dese&lect all",
+    "D&esmarcar tudo": "Dese&lect All",
     # Cópia de recuperação (Preferências e pergunta ao abrir)
     "Cópia de recuperação": "Recovery copy",
     "Gravar a &cada:": "Save &every:",
@@ -485,7 +484,7 @@ EN: dict[str, str] = {
         "Reset the theme, bars, grid, panels, checking, Quick editing, updates and recovery"
         " copy to the defaults? The language and recent files don't change."
     ),
-    "Recuperar alterações": "Recover changes",
+    "Recuperar alterações": "Recover Changes",
     "O HaradaER fechou sem salvar estes modelos. Recuperar as alterações?": (
         "HaradaER closed without saving these models. Recover the changes?"
     ),
@@ -494,9 +493,9 @@ EN: dict[str, str] = {
     ),
     "Recuperar": "Recover",
     "Descartar": "Discard",
-    "Decidir depois": "Decide later",
+    "Decidir depois": "Decide Later",
     "nunca salvo": "never saved",
-    "Não foi possível recuperar o modelo": "Could not recover the model",
+    "Não foi possível recuperar o modelo": "Could Not Recover the Model",
     "Não foi possível gravar a cópia de recuperação: {erro}": (
         "Could not save the recovery copy: {erro}"
     ),
@@ -505,4 +504,45 @@ EN: dict[str, str] = {
     "Localizar no modelo": "Find in the model",
     "Rolar para a direita": "Scroll right",
     "Rolar para a esquerda": "Scroll left",
+    "Tro&car tipo": "Change T&ype",
+    "Adicionar &vértice": "Add &Vertex",
+    "E&ndireitar linha": "&Straighten Line",
+    "&Fechar aviso": "&Close Notice",
+    "Achado anterior": "Previous match",
+    "Próximo achado": "Next match",
+    "Conexão": "Connection",
+    "Liga": "Connects",
+    "Rótulo": "Label",
+    "Tipo SQL": "SQL type",
+    "Elementos do modelo": "Model elements",
+    "Erros e avisos do modelo": "Model errors and warnings",
+    "Faixa de ferramentas": "Tool strip",
+    (
+        "O arquivo não existe mais nesse lugar: pode ter sido movido, renomeado ou apagado. "
+        "Procure-o de novo em Arquivo › Abrir…."
+    ): (
+        "The file is no longer there: it may have been moved, renamed or deleted. Look for it "
+        "again in File › Open…."
+    ),
+    (
+        "O arquivo não é um modelo que o HaradaER consiga ler: o conteúdo não segue o formato do "
+        "TerraER. Confira se é o arquivo certo, ou abra-o no TerraER para ver se ele também "
+        "recusa."
+    ): (
+        "The file is not a model HaradaER can read: its content does not follow the TerraER "
+        "format. Check that it is the right file, or open it in TerraER to see whether it refuses "
+        "it too."
+    ),
+    "O modelo está vazio. Escolha um elemento na faixa de ferramentas e clique no desenho.": (
+        "The model is empty. Pick an element in the tool strip and click the drawing."
+    ),
+    "O nome escolhido é de uma pasta, e não de um arquivo.": (
+        "The chosen name is a folder, not a file."
+    ),
+    "Ocorreu um erro ao ler o arquivo. Tente de novo em instantes.": (
+        "An error occurred while reading the file. Try again in a moment."
+    ),
+    "Sem permissão para ler este arquivo. Copie-o para uma pasta sua e abra a cópia.": (
+        "No permission to read this file. Copy it to one of your folders and open the copy."
+    ),
 }

@@ -9,7 +9,17 @@ encontrado.
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QLabel, QLineEdit, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QToolButton,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from haradaer.core.appearance.markdown import plain_text
 from haradaer.core.commands import all_nodes, all_text_areas, is_text_area, text_of
@@ -59,9 +69,28 @@ class ObjectInspector(QWidget):
         self.search.setAccessibleName(_("Localizar no modelo"))  # ACE-02
         self.search.setClearButtonEnabled(True)
         clear_on_escape(self.search)
-        self.search.textChanged.connect(self._apply_filter)
-        self.search.returnPressed.connect(self._locate_first)
+        self.search.textChanged.connect(self._search_changed)
+        self.search.returnPressed.connect(self.find_next)
+        # Anterior e Próximo entre os achados, com F3 e Shift+F3 (BUS-03)
+        self.previous_button = QToolButton()
+        self.previous_button.setArrowType(Qt.ArrowType.UpArrow)
+        self.next_button = QToolButton()
+        self.next_button.setArrowType(Qt.ArrowType.DownArrow)
+        for botao, texto, tecla, passo in (
+            (self.previous_button, N_("Achado anterior"), "Shift+F3", -1),
+            (self.next_button, N_("Próximo achado"), "F3", 1),
+        ):
+            botao.setProperty("texto", texto)
+            botao.setProperty("tecla", tecla)
+            botao.setEnabled(False)
+            botao.clicked.connect(lambda _x=False, p=passo: self._step(p))
+            atalho = QShortcut(QKeySequence(tecla), self)
+            atalho.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+            atalho.activated.connect(lambda p=passo: self._step(p))
+        self._current = -1  # posição do achado mostrado, na lista de `matches()`
+        self.refresh_texts()
         self.tree = QTreeWidget()
+        self.tree.setAccessibleName(_("Elementos do modelo"))  # ACE-02
         self.tree.setHeaderLabels([_("Nome"), _("Tipo")])
         self.tree.setSelectionMode(QTreeWidget.SelectionMode.ExtendedSelection)
         self.tree.itemSelectionChanged.connect(self._tree_selection_changed)
@@ -73,8 +102,24 @@ class ObjectInspector(QWidget):
         self.search_label = QLabel(_("Localizar no modelo"))
         self.search_label.setBuddy(self.search)
         layout.addWidget(self.search_label)
-        layout.addWidget(self.search)
-        layout.addWidget(self.tree)
+        linha = QHBoxLayout()
+        linha.setSpacing(2)
+        linha.addWidget(self.search, 1)
+        linha.addWidget(self.previous_button)
+        linha.addWidget(self.next_button)
+        layout.addLayout(linha)
+        layout.addWidget(self.tree, 1)
+        # Modelo vazio: uma frase no lugar da árvore em branco (JAN-04)
+        self.empty_label = QLabel(
+            _(
+                "O modelo está vazio. Escolha um elemento na faixa de ferramentas"
+                " e clique no desenho."
+            )
+        )
+        self.empty_label.setWordWrap(True)
+        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+        self.empty_label.setContentsMargins(8, 16, 8, 0)
+        layout.addWidget(self.empty_label, 1)  # ocupa o lugar da árvore escondida
         layout.addWidget(self.status)
         self._items: dict[int, QTreeWidgetItem] = {}
         self._figures: dict[int, Element] = {}
@@ -168,11 +213,20 @@ class ObjectInspector(QWidget):
 
     # --- busca -------------------------------------------------------------------------------
 
+    def _search_changed(self, texto: str) -> None:
+        self._current = -1  # busca nova: o Próximo começa do primeiro achado
+        self._apply_filter(texto)
+
     def _apply_filter(self, texto: str) -> None:
         procurado = normalize(texto.strip())
         achados = 0
         for i in range(self.tree.topLevelItemCount()):
             achados += self._filter(self.tree.topLevelItem(i), procurado, categoria=True)
+        self.previous_button.setEnabled(achados > 0)
+        self.next_button.setEnabled(achados > 0)
+        vazio = not self._items
+        self.empty_label.setVisible(vazio)
+        self.tree.setVisible(not vazio)
         if procurado:
             self.status.setText(
                 _("Nada encontrado") if achados == 0 else _("{n} encontrado(s)").format(n=achados)
@@ -206,10 +260,31 @@ class ObjectInspector(QWidget):
             return procurado in normalize(plain_text(text_of(figura)))  # type: ignore[arg-type]
         return isinstance(figura, NodeFigure) and procurado in normalize(item.text(0))
 
-    def _locate_first(self) -> None:
+    def refresh_texts(self) -> None:
+        """Dica e nome dos botões de Anterior e Próximo no idioma atual (a dica leva a tecla,
+        que a troca de idioma não sabe refazer sozinha)."""
+        for botao in (self.previous_button, self.next_button):
+            texto = _(botao.property("texto"))
+            botao.setToolTip(f"{texto} ({botao.property('tecla')})")
+            botao.setAccessibleName(texto)
+
+    def find_next(self) -> None:
+        self._step(1)
+
+    def find_previous(self) -> None:
+        self._step(-1)
+
+    def _step(self, passo: int) -> None:
+        """Vai ao achado seguinte (ou anterior), dando a volta no fim da lista."""
         achados = self.matches()
-        if achados:
-            self.locate_requested.emit(achados[0])
+        if not achados:
+            return
+        self._current = (self._current + passo) % len(achados)
+        self._show_count(len(achados))
+        self.locate_requested.emit(achados[self._current])
+
+    def _show_count(self, total: int) -> None:
+        self.status.setText(_("{atual} de {total}").format(atual=self._current + 1, total=total))
 
     def focus_search(self) -> None:
         self.search.setFocus()

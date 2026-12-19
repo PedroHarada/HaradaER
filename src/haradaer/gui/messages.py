@@ -7,12 +7,13 @@ uma linha seleciona o elemento e o traz para o centro do desenho.
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QBrush, QColor
+from PySide6.QtGui import QBrush
 from PySide6.QtWidgets import QLabel, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget
 
 from haradaer.core.rules import Issue
 from haradaer.gui.inspector import display_name
-from haradaer.gui.scene.items import PROBLEM_COLOR, WARNING_COLOR
+from haradaer.gui.scene.items import issue_text_color
+from haradaer.gui.theme import current_theme
 from haradaer.gui.verification import is_warning, message_text, name_of
 from haradaer.i18n import N_, _
 
@@ -28,6 +29,7 @@ class MessagesPanel(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self.tree = QTreeWidget()
+        self.tree.setAccessibleName(_("Erros e avisos do modelo"))  # ACE-02
         self.tree.setHeaderLabels([_("Tipo"), _("Elemento"), _("Mensagem")])
         self.tree.setRootIsDecorated(False)
         self.tree.setAlternatingRowColors(True)
@@ -51,7 +53,7 @@ class MessagesPanel(QWidget):
                     message_text(issue),
                 ]
             )
-            cor = WARNING_COLOR if aviso else QColor(*PROBLEM_COLOR)
+            cor = issue_text_color(current_theme(), aviso)
             linha.setForeground(0, QBrush(cor))
             linha.setToolTip(2, message_text(issue))
             linha.setData(0, Qt.ItemDataRole.UserRole, issue.figure)

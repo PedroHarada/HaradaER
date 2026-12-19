@@ -130,13 +130,12 @@ def test_fechar_remove_a_janela_do_gerenciador(gerenciador, referencia):
 
 
 def test_tipo_de_atributo_invalido_avisa_e_usa_o_padrao(qtbot, referencia, monkeypatch):
-    avisos = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda pai, titulo, texto: avisos.append(texto))
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Discard)
     janela = DocumentWindow()
     qtbot.addWidget(janela)
     assert janela.load(referencia / "leitura-casos" / "tipo_FOO_.xml")
-    assert len(avisos) == 1 and "FOO" in avisos[0]
+    avisos = janela.notice.items  # na faixa dentro da janela, sem caixa (DIA-05)
+    assert len(avisos) == 1 and "FOO" in avisos[0][1]
     assert janela.editor.document.figures[0].attribute_type == "VARCHAR2(128)"
     assert janela.isWindowModified()  # a troca precisa ser salva
 

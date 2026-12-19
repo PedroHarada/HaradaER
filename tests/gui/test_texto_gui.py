@@ -23,12 +23,9 @@ def sem_perguntas(monkeypatch):
 
 
 @pytest.fixture
-def avisos(monkeypatch):
-    capturados: list[tuple[str, str]] = []
-    monkeypatch.setattr(
-        QMessageBox, "information", lambda pai, titulo, texto: capturados.append((titulo, texto))
-    )
-    return capturados
+def avisos(janela):
+    """Os avisos de abertura vão para a faixa dentro da janela, sem caixa (DIA-05)."""
+    return janela.notice.items
 
 
 @pytest.fixture

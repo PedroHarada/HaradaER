@@ -14,7 +14,7 @@ from haradaer.gui.editor import Editor
 from haradaer.gui.inspector import display_name
 from haradaer.gui.palette import CONNECTIONS
 from haradaer.gui.verification import name_of
-from haradaer.i18n import _
+from haradaer.i18n import N_, _
 
 # (nome no TerraER, valor gravado) - REQUISITOS.md, seção 3.3.
 ATTRIBUTE_TYPE_CHOICES = [
@@ -62,6 +62,16 @@ class PropertiesPanel(QWidget):
         self.form.addRow(_("Liga:"), self.ends)
         self.form.addRow(_("Rótulo:"), self.label)
         self.form.addRow(self.note)
+        # Nome para leitores de tela, o mesmo do rótulo, sem os dois-pontos (ACE-02)
+        for campo, nome in (
+            (self.kind, N_("Tipo")),
+            (self.name, N_("Nome")),
+            (self.attribute_type, N_("Tipo SQL")),
+            (self.connection_type, N_("Conexão")),
+            (self.ends, N_("Liga")),
+            (self.label, N_("Rótulo")),
+        ):
+            campo.setAccessibleName(_(nome))
         self.show_figures([])
 
     def set_editor(self, editor: Editor) -> None:
