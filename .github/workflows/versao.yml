@@ -145,6 +145,7 @@ jobs:
             ${{ env.NOME }}.tar.gz
             ${{ env.NOME }}.zip
           if-no-files-found: error
+          retention-days: 7  # só passam para a publicação; o que fica é o que está em Releases
 
   publicar:
     if: startsWith(github.ref, 'refs/tags/')  # pelo disparo manual, só gera e testa
