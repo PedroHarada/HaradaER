@@ -96,6 +96,17 @@ DRAG_THRESHOLD = 3.0  # pixels da tela antes de um clique virar arrasto
 GENERALIZATION_LABEL_FONT = FontSpec(size=12.0, italic=True)
 VALID_COLOR = QColor(0, 150, 60)
 INVALID_COLOR = QColor(220, 0, 0)
+# Alvo mínimo de clique das alças, em pixels da tela (guia de interface, EDI-02 e ACE-06)
+HANDLE_TARGET_PX = 24.0
+
+
+def preview_colors() -> tuple[QColor, QColor, QColor]:
+    """Neutra, válida e inválida das prévias ao arrastar, com 3:1 contra o fundo do tema
+    (COR-04): no escuro, tons mais claros. O verde serve nos dois."""
+    if current_theme().is_dark:
+        return QColor(170, 170, 170), VALID_COLOR, QColor(255, 107, 107)
+    return QColor(80, 80, 80), VALID_COLOR, INVALID_COLOR
+
 
 GRID_SIZE = 10.0  # unidades do desenho
 GRID_MIN_PX = 6.0  # abaixo disso a grade é desenhada com passo maior (só a vista)
@@ -323,11 +334,15 @@ class DiagramView(QGraphicsView):
         return alcas
 
     def _handle_at(self, pos: QPointF) -> str | None:
-        folga = 2 / self.zoom
-        for nome, quadro in self.handle_rects().items():
-            if quadro.adjusted(-folga, -folga, folga, folga).contains(pos):
-                return nome
-        return None
+        """A alça de redimensionar sob o cursor, com área de clique de 24 px na tela (EDI-02);
+        em elementos pequenos, onde as áreas se cruzam, vale a mais perto."""
+        folga = max(2.0, (HANDLE_TARGET_PX - HANDLE_PX) / 2) / self.zoom
+        perto = [
+            ((q.center().x() - pos.x()) ** 2 + (q.center().y() - pos.y()) ** 2, nome)
+            for nome, q in self.handle_rects().items()
+            if q.adjusted(-folga, -folga, folga, folga).contains(pos)
+        ]
+        return min(perto)[1] if perto else None
 
     def drawForeground(self, painter: QPainter, rect: QRectF) -> None:
         super().drawForeground(painter, rect)
@@ -378,11 +393,19 @@ class DiagramView(QGraphicsView):
         return alcas
 
     def _connection_handle_at(self, pos: QPointF) -> tuple[str, int] | None:
-        folga = 2 / self.zoom
+        """A alça sob o cursor, com área de clique de 24 px na tela (EDI-02). Onde duas áreas se
+        cruzam (trechos curtos), vale a alça mais perto do cursor."""
+        melhor: tuple[float, tuple[str, int]] | None = None
         for tipo, indice, quadro in self.connection_handles():
+            folga = max(2.0 / self.zoom, (HANDLE_TARGET_PX / self.zoom - quadro.width()) / 2)
             if quadro.adjusted(-folga, -folga, folga, folga).contains(pos):
-                return (tipo, indice)
-        return None
+                centro = quadro.center()
+                distancia = (centro.x() - pos.x()) ** 2 + (centro.y() - pos.y()) ** 2
+                if tipo == "mid":
+                    distancia += 1e-6  # empate: vértice e pontas antes do meio do trecho
+                if melhor is None or distancia < melhor[0]:
+                    melhor = (distancia, (tipo, indice))
+        return melhor[1] if melhor else None
 
     def _begin_line_edit(self, alca: tuple[str, int], pos: QPointF) -> None:
         conexao = self.editable_connection()
@@ -428,13 +451,14 @@ class DiagramView(QGraphicsView):
         for ponto in caminho[1:]:
             linha.lineTo(QPointF(*ponto))
         alvo = self._reconnect_target(pos)
-        cor = QColor(80, 80, 80)
+        neutra, valida_cor, invalida_cor = preview_colors()
+        cor = neutra
         if alvo is not None:
             inicio = alvo if ponta == "start" else conexao.start
             fim = conexao.end if ponta == "start" else alvo
             if inicio is not None and fim is not None:
                 valida = is_valid_connection(conexao.tag, inicio.tag, fim.tag)
-                cor = VALID_COLOR if valida else INVALID_COLOR
+                cor = valida_cor if valida else invalida_cor
         pen = QPen(cor, 2, Qt.PenStyle.DashLine)
         pen.setCosmetic(True)
         self._reconnect_preview.setPen(pen)
@@ -979,7 +1003,7 @@ class DiagramView(QGraphicsView):
         self._text_drag = (inicio, keep_tool)
         self._text_preview = QGraphicsRectItem()
         self._text_preview.setZValue(1e9)
-        pen = QPen(QColor(80, 80, 80), 1, Qt.PenStyle.DashLine)
+        pen = QPen(preview_colors()[0], 1, Qt.PenStyle.DashLine)
         pen.setCosmetic(True)
         self._text_preview.setPen(pen)
         self._scene.addItem(self._text_preview)
@@ -1115,10 +1139,11 @@ class DiagramView(QGraphicsView):
         if rect is None:
             return
         alvo = self._target_at(pos)
-        cor = QColor(80, 80, 80)
+        neutra, valida_cor, invalida_cor = preview_colors()
+        cor = neutra
         if alvo is not None:
             valida = is_valid_connection(self.tool.tag, origem.tag, alvo.tag)
-            cor = VALID_COLOR if valida else INVALID_COLOR
+            cor = valida_cor if valida else invalida_cor
             self.message.emit(
                 ""
                 if valida

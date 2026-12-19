@@ -545,4 +545,9 @@ ES: dict[str, str] = {
     "Sem permissão para ler este arquivo. Copie-o para uma pasta sua e abra a cópia.": (
         "Sin permiso para leer este archivo. Cópielo a una carpeta suya y abra la copia."
     ),
+    "Abas dos painéis": "Pestañas de los paneles",
+    "Atalhos": "Atajos",
+    "Desenho do modelo": "Dibujo del modelo",
+    "Intervalo da cópia de recuperação": "Intervalo de la copia de recuperación",
+    "Texto do manual": "Texto del manual",
 }

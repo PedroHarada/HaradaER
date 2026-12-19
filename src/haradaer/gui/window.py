@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
+    QTabBar,
     QToolBar,
     QToolButton,
     QVBoxLayout,
@@ -58,7 +59,7 @@ from haradaer.gui.notice import NoticeBar
 from haradaer.gui.palette import CONNECTIONS, ELEMENTS, TEXTS
 from haradaer.gui.preferences_dialog import PreferencesDialog
 from haradaer.gui.properties import PropertiesPanel
-from haradaer.gui.qt_utils import QtMeasurer
+from haradaer.gui.qt_utils import QtMeasurer, install_title_fitter
 from haradaer.gui.recovery import Leftover, RecoveryCopy
 from haradaer.gui.retranslate import (
     install_qt_translator,
@@ -70,10 +71,12 @@ from haradaer.gui.scene import DiagramScene
 from haradaer.gui.scene.items import issue_text_color
 from haradaer.gui.settings import (
     RecentFiles,
+    grid_enabled,
     quick_edit_enabled,
     recovery_interval,
     save_window_layout,
     saved_language,
+    set_grid_enabled,
     set_quick_edit_enabled,
     set_saved_language,
     set_status_bar_enabled,
@@ -191,12 +194,15 @@ class DocumentWindow(QMainWindow):
 
     def __init__(self, recent: RecentFiles | None = None) -> None:
         super().__init__()
+        install_title_fitter()  # também quando a janela nasce sem o app.main (testes)
         self.path: Path | None = None
         self.recent = recent if recent is not None else RecentFiles()
         self._last_paste: str | None = None
         self._paste_count = 0
         self.diagram_scene = DiagramScene()
         self.view = DiagramView(self.diagram_scene)
+        self.view.setAccessibleName(_("Desenho do modelo"))  # ACE-02
+        self.view.viewport().setAccessibleName(_("Desenho do modelo"))
         self.notice = NoticeBar()  # avisos que só informam, dentro da janela (DIA-05)
         self.notice.refresh_style(current_theme().is_dark)
         centro = QWidget()
@@ -427,6 +433,8 @@ class DocumentWindow(QMainWindow):
         self.action_grid.setShortcut("Ctrl+'")
         self.action_grid.setCheckable(True)
         self.action_grid.toggled.connect(self.view.set_grid)
+        self.action_grid.toggled.connect(set_grid_enabled)  # lembrada entre sessões (EDI-03)
+        self.action_grid.setChecked(grid_enabled())
         self.extra_menus: list[QMenu] = []  # menus fora da barra, para os atalhos e o F1
         temas = QActionGroup(self)
         self.theme_actions: dict[str, QAction] = {}
@@ -658,7 +666,9 @@ class DocumentWindow(QMainWindow):
 
     def _name_dock_buttons(self) -> None:
         """Os botões de soltar e fechar dos painéis são só desenho: o Qt dá a eles nomes em
-        inglês e nenhuma dica (ICO-03, ACE-02)."""
+        inglês e nenhuma dica (ICO-03, ACE-02). As abas dos painéis também ganham nome."""
+        for abas in self.findChildren(QTabBar, options=Qt.FindChildOption.FindDirectChildrenOnly):
+            abas.setAccessibleName(_("Abas dos painéis"))
         for dock in (self.inspector_dock, self.properties_dock, self.messages_dock):
             for nome_qt, texto in (
                 ("qt_dockwidget_floatbutton", N_("Soltar o painel {painel}")),

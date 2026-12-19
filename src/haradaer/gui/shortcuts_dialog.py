@@ -155,9 +155,11 @@ class ShortcutsDialog(QDialog):
         self.resize(560, 600)
         self.search = QLineEdit()
         self.search.setPlaceholderText(_("Buscar atalho"))
+        self.search.setAccessibleName(_("Buscar atalho"))  # ACE-02
         self.search.setClearButtonEnabled(True)
         clear_on_escape(self.search)
         self.table = QTableWidget(0, 2)
+        self.table.setAccessibleName(_("Atalhos"))
         self.table.horizontalHeader().hide()
         self.table.verticalHeader().hide()
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)

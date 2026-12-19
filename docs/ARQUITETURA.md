@@ -593,3 +593,24 @@ Interface:
 - `gui/window.py`: menus Arquivo (Novo, Abrir, Salvar, Salvar como, Fechar), Editar (Desfazer, Refazer, Excluir), barra de ferramentas e a pergunta ao fechar com alterações.
 
 Regras que seguem o TerraER: uma conexão pode ser criada entre qualquer par, mesmo inválido (a verificação visual vem no M5); `lcaf` é gravada do atributo para o dono, qualquer que seja a direção do arrasto; os tipos SQL gravados são só os cinco que o TerraER sabe reler.
+
+## 15. Guia de interface: exceção e conferência à mão
+
+O HaradaER segue o guia de interface do autor (`guias-de-interface/GUIA.md`, v1.1). Os testes
+automáticos levam o código da regra no nome (`tests/gui/test_guia_interface_gui.py`).
+
+**Exceção registrada (`SEG-03`).** A regra pede que as mudanças feitas ao abrir um arquivo entrem
+no desfazer. Aqui só a troca de tipos de atributo inválidos entra (RNF-16). As conexões livres
+apagadas (RF-25) e os textos soltos convertidos (RF-27) ficam como alteração não salva, com o
+aviso na faixa, mas **não** voltam com Ctrl+Z: o HaradaER não sabe mostrar nem editar esses
+objetos, e desfazer traria de volta algo que o modelo não aceita (ver 4.3.1 e 4.3.2).
+
+**Conferência à mão (`VER-03`).** O que os testes não substituem. Anotar a data e a versão a
+cada conferência:
+
+| O que conferir | Regra | Última conferência |
+|---|---|---|
+| Uso real com leitor de tela (Orca no Linux, NVDA no Windows, VoiceOver no macOS): menus, faixa de ferramentas, painéis, faixa de aviso | `ACE-02` | ainda não feita |
+| Fonte do sistema em 200%: nada cortado nem sobreposto | `ACE-07` | ainda não feita |
+| Tema de alto contraste do sistema, com o tema `Sistema` | `ACE-01`, `COR-01` | ainda não feita |
+| Mesma aparência e mesmos menus em Linux, Windows e macOS | `PRE-02` | ainda não feita |

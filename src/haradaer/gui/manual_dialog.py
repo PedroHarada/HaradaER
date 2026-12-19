@@ -105,10 +105,12 @@ class ManualDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(_("Manual do HaradaER"))
         self.browser = QTextBrowser()
+        self.browser.setAccessibleName(_("Texto do manual"))  # ACE-02
         self.browser.setOpenLinks(False)
         self.browser.anchorClicked.connect(self._link)
         self.find_field = _FindField(self)
         self.find_field.setPlaceholderText(_("Buscar no manual"))
+        self.find_field.setAccessibleName(_("Buscar no manual"))
         self.find_field.textChanged.connect(self._search)
         self.previous_button = QPushButton(_("&Anterior"))
         self.previous_button.clicked.connect(self.find_previous)

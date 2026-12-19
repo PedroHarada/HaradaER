@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 import haradaer
 from haradaer import selfupdate
+from haradaer.gui.qt_utils import install_title_fitter
 from haradaer.gui.recovery import Leftover, leftovers
 from haradaer.gui.retranslate import install_qt_translator
 from haradaer.gui.settings import RecentFiles, saved_language
@@ -182,6 +183,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     app.setWindowIcon(app_icon())
     choose_language()
     install_translator(app)
+    install_title_fitter()  # títulos dos diálogos inteiros (JAN-06)
     apply_theme(saved_theme(), save=False)
     theme_manager().watch_system()  # segue a troca de tema do sistema (qt6ct)
     gerenciador = WindowManager()

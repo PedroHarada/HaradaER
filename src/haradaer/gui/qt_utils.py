@@ -61,3 +61,76 @@ class ClearOnEscape(QObject):
 def clear_on_escape(campo: QLineEdit) -> None:
     filtro = ClearOnEscape(campo)
     campo.installEventFilter(filtro)
+
+
+# ---------------------------------------------------------------- título inteiro (JAN-06)
+
+TITLE_BAR_EXTRA_PX = 170  # botões de minimizar, maximizar e fechar, ícone e folgas da barra
+
+
+def title_width(titulo: str) -> int:
+    """Largura que a janela precisa para o título caber inteiro na barra de título. A fonte da
+    barra é do gerenciador de janelas: vale a do programa em negrito, um pouco maior."""
+    from PySide6.QtGui import QFontMetrics
+    from PySide6.QtWidgets import QApplication
+
+    fonte = QFont(QApplication.font())
+    fonte.setBold(True)
+    fonte.setPointSizeF(fonte.pointSizeF() * 1.1)
+    return QFontMetrics(fonte).horizontalAdvance(titulo) + TITLE_BAR_EXTRA_PX
+
+
+def fit_title(janela) -> None:
+    """Alarga a janela de diálogo até o título caber inteiro (guia de interface, JAN-06).
+
+    A caixa de mensagem do Qt calcula a largura só pelo texto de dentro e ignora a largura
+    mínima: nela, o jeito é um espaçador invisível na grade dela."""
+    from PySide6.QtWidgets import QMessageBox, QSizePolicy, QSpacerItem
+
+    precisa = title_width(janela.windowTitle())
+    if isinstance(janela, QMessageBox):
+        grade = janela.layout()
+        marca = "_haradaer_titulo"
+        antigo = getattr(janela, marca, None)
+        if antigo is not None:
+            grade.removeItem(antigo)
+        margens = grade.contentsMargins()
+        espaco = QSpacerItem(
+            max(0, precisa - margens.left() - margens.right()),
+            0,
+            QSizePolicy.Policy.Minimum,
+            QSizePolicy.Policy.Minimum,
+        )
+        grade.addItem(espaco, grade.rowCount(), 0, 1, grade.columnCount())
+        setattr(janela, marca, espaco)
+    elif janela.width() < precisa:
+        janela.setMinimumWidth(precisa)
+        janela.resize(precisa, janela.height())
+
+
+class _TitleFitter(QObject):
+    def eventFilter(self, objeto, evento) -> bool:  # noqa: N802 (nome do Qt)
+        from PySide6.QtWidgets import QDialog
+
+        if (
+            evento.type() == QEvent.Type.Show
+            and isinstance(objeto, QDialog)
+            and objeto.isWindow()
+            and objeto.windowTitle()
+        ):
+            fit_title(objeto)
+        return False
+
+
+_fitter: _TitleFitter | None = None
+
+
+def install_title_fitter() -> None:
+    """Todo diálogo do programa, ao aparecer, fica largo o bastante para o título (JAN-06)."""
+    global _fitter
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance()
+    if _fitter is None and app is not None:
+        _fitter = _TitleFitter(app)
+        app.installEventFilter(_fitter)

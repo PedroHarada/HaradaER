@@ -83,6 +83,7 @@ class PreferencesDialog(QDialog):
         self.setWindowTitle(_("Preferências"))
 
         self.language_box = QComboBox()
+        self.language_box.setAccessibleName(_("Idioma"))  # ACE-02
         for codigo, nome in LANGUAGES.items():
             self.language_box.addItem(nome, codigo)  # cada idioma com o próprio nome
         self.language_box.setCurrentIndex(
@@ -105,6 +106,7 @@ class PreferencesDialog(QDialog):
         self.recovery_box.valueChanged.connect(self._recovery_changed)
         recovery_label = QLabel(_("Gravar a &cada:"))
         recovery_label.setBuddy(self.recovery_box)
+        self.recovery_box.setAccessibleName(_("Intervalo da cópia de recuperação"))  # ACE-02
 
         self.restore_button = QPushButton(_("&Restaurar todos os padrões"))
         self.restore_button.clicked.connect(self._ask_restore)

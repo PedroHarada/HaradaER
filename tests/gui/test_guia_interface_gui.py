@@ -440,3 +440,149 @@ def test_ace02_faixa_de_aviso_anuncia_ao_leitor_de_tela(janela, monkeypatch):
     monkeypatch.setattr(QAccessible, "updateAccessibility", lambda e: eventos.append(e.type()))
     janela.notice.add("Título", "texto")
     assert QAccessible.Event.Alert in eventos
+
+
+# --- guia v1.1 (1.7.2) -------------------------------------------------------------------------
+
+
+def test_ace02_todo_controle_que_recebe_foco_tem_nome(janela):
+    """Janela, Preferências, Atalhos e Manual: nenhum controle do Tab fica sem nome."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QWidget
+
+    janela.show()
+    dialogos = [janela, janela.show_preferences(), janela.show_shortcuts(), janela.open_manual()]
+    for dialogo in [d for d in dialogos if d is not None]:
+        for controle in dialogo.findChildren(QWidget):
+            if not controle.focusPolicy() & Qt.FocusPolicy.TabFocus:
+                continue
+            if not controle.isVisibleTo(dialogo) or controle.objectName() == "qt_spinbox_lineedit":
+                continue  # o campo de dentro da caixa de número é lido pela própria caixa
+            nome = controle.accessibleName()
+            if not nome and isinstance(controle, QAbstractButton):
+                nome = controle.text()
+            assert nome.replace("&", ""), (type(dialogo).__name__, type(controle).__name__)
+        if dialogo is not janela:
+            dialogo.close()
+
+
+@pytest.mark.parametrize("idioma", ["pt", "en", "es"])
+def test_tec03_letra_de_acesso_sem_repetir_no_mesmo_menu(qtbot, idioma):
+    import re
+
+    set_language(idioma)
+    try:
+        janela = DocumentWindow()
+        qtbot.addWidget(janela)
+
+        def conferir(nome: str, acoes: list[QAction]) -> None:
+            letras: dict[str, str] = {}
+            for acao in acoes:
+                if acao.isSeparator():
+                    continue
+                texto = acao.text().split("\t")[0]
+                achada = re.search(r"&(\w)", texto)
+                assert achada, (idioma, nome, texto)
+                letra = achada.group(1).lower()
+                assert letra not in letras, (idioma, nome, letras[letra], texto)
+                letras[letra] = texto
+                if acao.menu() is not None:
+                    conferir(texto, acao.menu().actions())
+
+        conferir("barra", janela.menuBar().actions())
+    finally:
+        set_language("pt")
+
+
+def test_edi02_alcas_com_area_de_clique_de_24_pixels(janela):
+    from PySide6.QtCore import QPointF
+
+    no = janela._editor.create("ent", 0, 0)
+    janela.diagram_scene.select_only(no)
+    for zoom in (0.5, 1.0, 2.0):
+        janela.view.set_zoom(zoom)
+        alcas = janela.view.handle_rects()
+        nome = next(iter(alcas))
+        centro = alcas[nome].center()
+        # 11 px na tela, para fora do elemento (à esquerda e acima do canto, ou do centro)
+        caixa = janela.diagram_scene.item_for(no).content_rect()
+        dx = -1 if centro.x() <= caixa.center().x() else 1
+        dy = -1 if centro.y() <= caixa.center().y() else 1
+        passo = 11 / janela.view.zoom / 1.5
+        afastado = QPointF(centro.x() + dx * passo, centro.y() + dy * passo)
+        assert janela.view._handle_at(afastado) == nome, (zoom, nome)
+
+
+def test_edi03_grade_lembrada_entre_sessoes(qtbot, janela):
+    janela.action_grid.setChecked(True)
+    outra = DocumentWindow()
+    qtbot.addWidget(outra)
+    assert outra.action_grid.isChecked() and outra.view.grid
+    janela.action_grid.setChecked(False)
+
+
+def test_cor04_previas_com_contraste_nos_dois_temas(janela):
+    from PySide6.QtGui import QColor
+
+    from haradaer.gui.notice import contrast
+    from haradaer.gui.theme import DARK, LIGHT, apply_theme, current_theme
+    from haradaer.gui.view import preview_colors
+
+    antes = current_theme()
+    try:
+        for tema in (LIGHT, DARK):
+            apply_theme(tema, save=False)
+            for cor in preview_colors():
+                assert contrast(QColor(cor), tema.canvas) >= 3, (tema.name, cor.name())
+    finally:
+        apply_theme(antes, save=False)
+
+
+def _titulos_de_caixas() -> list[str]:
+    """Títulos de diálogo escritos no código (`setWindowTitle(_("…"))` e caixas de mensagem)."""
+    import re
+    from pathlib import Path
+
+    import haradaer
+
+    titulos = set()
+    for arquivo in Path(haradaer.__file__).parent.rglob("*.py"):
+        texto = arquivo.read_text(encoding="utf-8")
+        titulos.update(re.findall(r'setWindowTitle\(\s*_\("([^"]+)"\)', texto))
+        titulos.update(re.findall(r'QMessageBox\.\w+\(\s*\w+,\s*_\("([^"]+)"\)', texto, flags=re.S))
+    return sorted(titulos)
+
+
+@pytest.mark.parametrize("idioma", ["pt", "en", "es"])
+def test_jan06_titulo_das_caixas_cabe_inteiro(qtbot, idioma):
+    """Caixa com texto curto e título longo: a caixa se alarga para o título não ser cortado."""
+    from PySide6.QtWidgets import QMessageBox
+
+    from haradaer.gui.qt_utils import install_title_fitter, title_width
+    from haradaer.i18n import _
+
+    install_title_fitter()
+    set_language(idioma)
+    try:
+        titulos = _titulos_de_caixas()
+        assert len(titulos) > 10
+        for chave in titulos:
+            caixa = QMessageBox()
+            qtbot.addWidget(caixa)
+            caixa.setWindowTitle(_(chave))
+            caixa.setText("OK")
+            caixa.show()
+            assert caixa.width() >= title_width(caixa.windowTitle()), caixa.windowTitle()
+            caixa.close()
+    finally:
+        set_language("pt")
+
+
+def test_jan06_dialogos_do_programa_com_titulo_inteiro(janela):
+    from haradaer.gui.qt_utils import title_width
+
+    janela.show()
+    for dialogo in (janela.show_about(), janela.show_preferences(), janela.show_shortcuts()):
+        dialogo.show()
+        assert dialogo.width() >= title_width(dialogo.windowTitle()), dialogo.windowTitle()
+        dialogo.close()

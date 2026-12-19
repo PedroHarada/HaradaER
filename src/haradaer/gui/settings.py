@@ -19,6 +19,7 @@ LANGUAGE_KEY = "aparencia/idioma"
 UPDATES_KEY = "atualizacoes/verificar"
 LAST_CHECK_KEY = "atualizacoes/ultima-verificacao"
 STATUS_BAR_KEY = "janela/barra-de-status"
+GRID_KEY = "desenho/grade"
 RECOVERY_KEY = "recuperacao/intervalo-minutos"
 RECOVERY_DEFAULT = 1
 RECOVERY_MAX = 30
@@ -139,6 +140,17 @@ def status_bar_enabled() -> bool:
 def set_status_bar_enabled(ligado: bool) -> None:
     config = settings()
     config.setValue(STATUS_BAR_KEY, ligado)
+    config.sync()
+
+
+def grid_enabled() -> bool:
+    """Exibir › Grade: desligada por padrão, lembrada entre sessões (EDI-03)."""
+    return settings().value(GRID_KEY, False, type=bool)
+
+
+def set_grid_enabled(ligada: bool) -> None:
+    config = settings()
+    config.setValue(GRID_KEY, ligada)
     config.sync()
 
 
