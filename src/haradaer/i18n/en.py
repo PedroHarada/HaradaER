@@ -550,4 +550,9 @@ EN: dict[str, str] = {
     "Desenho do modelo": "Model drawing",
     "Intervalo da cópia de recuperação": "Recovery copy interval",
     "Texto do manual": "Manual text",
+    # Diálogo de arquivo do Qt (ICO-04, IDI-02)
+    "Abrir": "Open",
+    "Salvar": "Save",
+    "Procurar em:": "Look in:",
+    "Nome do arquivo:": "File name:",
 }

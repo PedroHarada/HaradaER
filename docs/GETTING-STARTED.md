@@ -212,15 +212,6 @@ attribute makes it a key).
 | Select Same Kind | `Ctrl+Alt+A` |
 | Find | `Ctrl+F` |
 
-**Arrange**
-
-| Action | Shortcut |
-|---|---|
-| Bring to Front | `Home` `Ctrl+Alt+Shift+F` |
-| Send to Back | `End` `Ctrl+Alt+Shift+B` |
-| Group | `Ctrl+Alt+G` |
-| Ungroup | `Ctrl+Alt+Shift+G` |
-
 **View**
 
 | Action | Shortcut |
@@ -231,6 +222,15 @@ attribute makes it a key).
 | Fit to Window | `Ctrl+9` |
 | Grid | `Ctrl+'` |
 | Full Screen | `F11` |
+
+**Arrange**
+
+| Action | Shortcut |
+|---|---|
+| Bring to Front | `Home` `Ctrl+Alt+Shift+F` |
+| Send to Back | `End` `Ctrl+Alt+Shift+B` |
+| Group | `Ctrl+Alt+G` |
+| Ungroup | `Ctrl+Alt+Shift+G` |
 
 **Settings**
 

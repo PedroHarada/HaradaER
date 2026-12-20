@@ -550,4 +550,9 @@ ES: dict[str, str] = {
     "Desenho do modelo": "Dibujo del modelo",
     "Intervalo da cópia de recuperação": "Intervalo de la copia de recuperación",
     "Texto do manual": "Texto del manual",
+    # Diálogo de arquivo do Qt (ICO-04, IDI-02)
+    "Abrir": "Abrir",
+    "Salvar": "Guardar",
+    "Procurar em:": "Buscar en:",
+    "Nome do arquivo:": "Nombre del archivo:",
 }

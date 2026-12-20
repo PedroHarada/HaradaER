@@ -4,6 +4,17 @@ O que mudou em cada versão do HaradaER. A numeração segue a seção 13 do
 [ARQUITETURA](docs/ARQUITETURA.md): `z` para correções, `y` para funcionalidades novas e `x`
 para mudanças que quebram algo que já funcionava.
 
+## 1.7.5 — 2026-12-20
+
+Conferência pela versão 1.3 do guia de interface.
+
+### Corrigido
+
+- **Diálogo de arquivo com ícones e idioma do programa** (ICO-04, IDI-02): onde o sistema não
+  oferece diálogo próprio e aparece o do Qt, os rótulos ("Procurar em", "Tipo") ficam no idioma
+  escolhido e as pastas e os modelos usam ícones desenhados pelo HaradaER, nas cores do tema.
+- **Ordem dos menus** (MEN-02): Exibir vem antes de Organizar, o menu do domínio.
+
 ## 1.7.4 — 2026-12-19
 
 Conferência à mão do guia de interface (VER-03) no Linux.

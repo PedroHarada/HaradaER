@@ -42,7 +42,7 @@ def janela(qtbot, referencia):
 
 def escolher_arquivo(monkeypatch, caminho, filtro=""):
     monkeypatch.setattr(
-        "haradaer.gui.window.QFileDialog.getSaveFileName", lambda *a, **k: (str(caminho), filtro)
+        "haradaer.gui.window.save_file_name", lambda *a, **k: (str(caminho), filtro)
     )
 
 

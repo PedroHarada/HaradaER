@@ -215,15 +215,6 @@ exemplo, A num atributo o faz virar chave).
 | Selecionar do mesmo tipo | `Ctrl+Alt+A` |
 | Localizar | `Ctrl+F` |
 
-**Organizar**
-
-| Ação | Atalho |
-|---|---|
-| Trazer para a frente | `Home` `Ctrl+Alt+Shift+F` |
-| Enviar para trás | `End` `Ctrl+Alt+Shift+B` |
-| Agrupar | `Ctrl+Alt+G` |
-| Desagrupar | `Ctrl+Alt+Shift+G` |
-
 **Exibir**
 
 | Ação | Atalho |
@@ -234,6 +225,15 @@ exemplo, A num atributo o faz virar chave).
 | Ajustar à janela | `Ctrl+9` |
 | Grade | `Ctrl+'` |
 | Tela cheia | `F11` |
+
+**Organizar**
+
+| Ação | Atalho |
+|---|---|
+| Trazer para a frente | `Home` `Ctrl+Alt+Shift+F` |
+| Enviar para trás | `End` `Ctrl+Alt+Shift+B` |
+| Agrupar | `Ctrl+Alt+G` |
+| Desagrupar | `Ctrl+Alt+Shift+G` |
 
 **Configurações**
 

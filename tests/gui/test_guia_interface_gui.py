@@ -661,3 +661,40 @@ def test_ace07_dialogos_crescem_com_a_fonte_em_200(janela):
         assert tamanhos[2][1] > tamanhos[1][1] or tamanhos[2][1] == limite  # não passa da tela
     finally:
         app.setFont(normal)
+
+
+def test_men02_exibir_antes_do_menu_do_dominio(janela):
+    nomes = [a.text().replace("&", "") for a in janela.menuBar().actions()]
+    assert nomes == ["Arquivo", "Editar", "Exibir", "Organizar", "Configurações", "Ajuda"]
+
+
+@pytest.mark.parametrize("idioma", ["pt", "en", "es"])
+def test_ico04_dialogo_de_arquivo_do_qt_com_icones_e_idioma_do_programa(qtbot, idioma, tmp_path):
+    """Onde o sistema não tem diálogo próprio, o do Qt recebe os rótulos traduzidos e os ícones
+    desenhados pelo HaradaER (pasta e modelo), sem os genéricos do Qt para arquivos."""
+    from PySide6.QtCore import QFileInfo
+    from PySide6.QtWidgets import QFileDialog, QLabel
+
+    from haradaer.gui.file_dialog import IconProvider, _dialog
+    from haradaer.i18n import _
+
+    (tmp_path / "modelo.xml").write_text("<x/>")
+    (tmp_path / "notas.txt").write_text("")
+    set_language(idioma)
+    try:
+        dialogo = _dialog(None, "Abrir", str(tmp_path), "*", salvar=False)
+        qtbot.addWidget(dialogo)
+        dialogo.setOption(QFileDialog.Option.DontUseNativeDialog, True)
+        rotulos = QFileDialog.DialogLabel
+        assert dialogo.labelText(rotulos.LookIn) == _("Procurar em:")
+        assert dialogo.labelText(rotulos.FileType) == _("Tipo:")
+        textos = {r.text() for r in dialogo.findChildren(QLabel)}
+        if idioma != "en":
+            assert "Look in:" not in textos and "Files of type:" not in textos
+        provedor = dialogo.iconProvider()
+        assert isinstance(provedor, IconProvider)
+        assert not provedor.icon(QFileInfo(str(tmp_path))).isNull()
+        assert not provedor.icon(QFileInfo(str(tmp_path / "modelo.xml"))).isNull()
+        assert provedor.icon(QFileInfo(str(tmp_path / "notas.txt"))).isNull()
+    finally:
+        set_language("pt")

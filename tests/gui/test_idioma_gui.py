@@ -31,8 +31,8 @@ def test_janela_em_portugues(qtbot):
     assert _menus(janela) == [
         "&Arquivo",
         "&Editar",
-        "&Organizar",
         "E&xibir",
+        "&Organizar",
         "&Configurações",
         "Aj&uda",
     ]
@@ -42,7 +42,7 @@ def test_janela_em_ingles(qtbot):
     set_language("en")
     janela = DocumentWindow()
     qtbot.addWidget(janela)
-    assert _menus(janela) == ["&File", "&Edit", "Arran&ge", "&View", "&Settings", "&Help"]
+    assert _menus(janela) == ["&File", "&Edit", "&View", "Arran&ge", "&Settings", "&Help"]
     assert janela.report_action.text() == "&Report a Problem…"
     assert janela.windowTitle() == "Untitled[*] — HaradaER"
     assert janela.action_save.text() == "&Save"
@@ -166,8 +166,8 @@ def test_janela_em_espanhol(qtbot, monkeypatch):
     assert _menus(janela) == [
         "&Archivo",
         "&Editar",
-        "&Organizar",
         "&Ver",
+        "&Organizar",
         "&Configuración",
         "Ay&uda",
     ]

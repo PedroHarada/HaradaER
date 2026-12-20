@@ -12,7 +12,6 @@ from PySide6.QtWidgets import (
     QAbstractButton,
     QApplication,
     QDockWidget,
-    QFileDialog,
     QLabel,
     QLineEdit,
     QMainWindow,
@@ -52,6 +51,7 @@ from haradaer.core.rules.tables import RECOMMENDATION_ORDER
 from haradaer.feedback import REPOSITORIO, Tipo, issue_url, system_description
 from haradaer.gui.editor import Editor
 from haradaer.gui.export import EXPORT_FORMATS, EmptyDiagramError, export_diagram, render_image
+from haradaer.gui.file_dialog import save_file_name
 from haradaer.gui.inspector import ObjectInspector, display_name
 from haradaer.gui.manual_dialog import ManualDialog, manual_path
 from haradaer.gui.messages import OFF_TEXT, MessagesPanel
@@ -400,6 +400,8 @@ class DocumentWindow(QMainWindow):
         )
 
         exibir = self.menuBar().addMenu(_("E&xibir"))
+        # MEN-02: Arquivo, Editar, Exibir e só depois o menu do domínio (Organizar)
+        self.menuBar().insertAction(organizar.menuAction(), exibir.menuAction())
         self.view_menu = exibir
         self.action_zoom_in = self._action(
             _("&Ampliar"), QKeySequence.StandardKey.ZoomIn, self.view.zoom_in
@@ -997,7 +999,7 @@ class DocumentWindow(QMainWindow):
 
     def save_as(self) -> bool:
         inicial = str(self.path) if self.path else f"{_(UNTITLED)}.xml"
-        nome, _filtro = QFileDialog.getSaveFileName(
+        nome, _filtro = save_file_name(
             self, _("Salvar modelo"), inicial, _("Modelos do TerraER (*.xml)")
         )
         if not nome:
@@ -1065,7 +1067,7 @@ class DocumentWindow(QMainWindow):
             for ext, nome in EXPORT_FORMATS
         )
         base = self.path.with_suffix(".png") if self.path else Path(f"{_(UNTITLED)}.png")
-        nome, filtro = QFileDialog.getSaveFileName(self, _("Exportar desenho"), str(base), filtros)
+        nome, filtro = save_file_name(self, _("Exportar desenho"), str(base), filtros)
         if not nome:
             return False
         caminho = Path(nome)

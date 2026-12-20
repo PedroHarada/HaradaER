@@ -9,10 +9,11 @@ from pathlib import Path
 from PySide6.QtCore import QDateTime, QLocale, QObject, QRectF
 from PySide6.QtGui import QIcon, QImage, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 import haradaer
 from haradaer import selfupdate
+from haradaer.gui.file_dialog import open_file_names
 from haradaer.gui.qt_utils import install_title_fitter
 from haradaer.gui.recovery import Leftover, leftovers
 from haradaer.gui.retranslate import install_qt_translator
@@ -92,7 +93,7 @@ class WindowManager(QObject):
                 janela.close()
 
     def ask_and_open(self, pai: DocumentWindow) -> None:
-        arquivos, _filtro = QFileDialog.getOpenFileNames(
+        arquivos = open_file_names(
             pai,
             _("Abrir modelo"),
             str(pai.path.parent) if pai.path else "",

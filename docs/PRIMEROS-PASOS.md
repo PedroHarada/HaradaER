@@ -218,15 +218,6 @@ estado o **Configuración › Edición rápida**). Con Seleccionar activo y un e
 | Seleccionar del mismo tipo | `Ctrl+Alt+A` |
 | Buscar | `Ctrl+F` |
 
-**Organizar**
-
-| Acción | Atajo |
-|---|---|
-| Traer al frente | `Home` `Ctrl+Alt+Shift+F` |
-| Enviar al fondo | `End` `Ctrl+Alt+Shift+B` |
-| Agrupar | `Ctrl+Alt+G` |
-| Desagrupar | `Ctrl+Alt+Shift+G` |
-
 **Ver**
 
 | Acción | Atajo |
@@ -237,6 +228,15 @@ estado o **Configuración › Edición rápida**). Con Seleccionar activo y un e
 | Ajustar a la ventana | `Ctrl+9` |
 | Cuadrícula | `Ctrl+'` |
 | Pantalla completa | `F11` |
+
+**Organizar**
+
+| Acción | Atajo |
+|---|---|
+| Traer al frente | `Home` `Ctrl+Alt+Shift+F` |
+| Enviar al fondo | `End` `Ctrl+Alt+Shift+B` |
+| Agrupar | `Ctrl+Alt+G` |
+| Desagrupar | `Ctrl+Alt+Shift+G` |
 
 **Configuración**
 

@@ -208,9 +208,7 @@ def test_salvar_grava_um_arquivo_que_abre_de_volta_igual(janela, tmp_path, monke
     janela.view.set_tool(Tool("connect", "lcaf"))
     arrastar(janela, (100, 250), (100, 100))
     destino = tmp_path / "modelo.xml"
-    monkeypatch.setattr(
-        "haradaer.gui.window.QFileDialog.getSaveFileName", lambda *a, **k: (str(destino), "")
-    )
+    monkeypatch.setattr("haradaer.gui.window.save_file_name", lambda *a, **k: (str(destino), ""))
     assert janela.save()
     assert not janela.isWindowModified()
     relido = io.load(destino)
@@ -223,7 +221,7 @@ def test_salvar_grava_um_arquivo_que_abre_de_volta_igual(janela, tmp_path, monke
 def test_salvar_como_acrescenta_a_extensao(janela, tmp_path, monkeypatch):
     criar(janela, "ent", 100, 100)
     monkeypatch.setattr(
-        "haradaer.gui.window.QFileDialog.getSaveFileName",
+        "haradaer.gui.window.save_file_name",
         lambda *a, **k: (str(tmp_path / "semextensao"), ""),
     )
     assert janela.save_as()

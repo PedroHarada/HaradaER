@@ -21,7 +21,7 @@ def janela(qtbot):
 def test_barra_de_menus_enxuta(janela):
     assert not janela.menuBar().isHidden()
     nomes = [a.text() for a in janela.menuBar().actions()]
-    assert nomes == ["&Arquivo", "&Editar", "&Organizar", "E&xibir", "&Configurações", "Aj&uda"]
+    assert nomes == ["&Arquivo", "&Editar", "E&xibir", "&Organizar", "&Configurações", "Aj&uda"]
     for acao in (
         janela.action_preferences,
         janela.action_validate,
