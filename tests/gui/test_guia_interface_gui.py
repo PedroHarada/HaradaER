@@ -698,3 +698,27 @@ def test_ico04_dialogo_de_arquivo_do_qt_com_icones_e_idioma_do_programa(qtbot, i
         assert provedor.icon(QFileInfo(str(tmp_path / "notas.txt"))).isNull()
     finally:
         set_language("pt")
+
+
+def test_ico04_barra_do_dialogo_de_arquivo_com_icones_do_programa(qtbot, tmp_path):
+    """As setas e os botões da barra do diálogo do Qt ganham os ícones do HaradaER."""
+    from PySide6.QtWidgets import QFileDialog, QToolButton
+
+    from haradaer.gui.file_dialog import TOOL_GLYPHS, _dialog
+
+    dialogo = _dialog(None, "Abrir", str(tmp_path), "*", salvar=False)
+    qtbot.addWidget(dialogo)
+    dialogo.setOption(QFileDialog.Option.DontUseNativeDialog, True)
+    dialogo.show()
+    padrao = QFileDialog()
+    qtbot.addWidget(padrao)
+    padrao.setOption(QFileDialog.Option.DontUseNativeDialog, True)
+    padrao.show()
+    for nome in TOOL_GLYPHS:
+        botao = dialogo.findChild(QToolButton, nome)
+        assert botao is not None, nome
+        assert not botao.icon().isNull(), nome
+        original = padrao.findChild(QToolButton, nome)
+        assert botao.icon().cacheKey() != original.icon().cacheKey(), nome
+    dialogo.close()
+    padrao.close()

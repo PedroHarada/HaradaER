@@ -169,7 +169,7 @@ def test_ajuda_comeca_pelo_manual_com_f1(janela):
     assert janela.shortcuts_action.shortcut().isEmpty()
 
 
-def test_botoes_dos_dialogos_sem_desenho_e_os_outros_desenhos_ficam(qapp):
+def test_ico02_botoes_dos_dialogos_sem_desenho_e_os_outros_desenhos_ficam(qapp):
     from PySide6.QtWidgets import QStyle
 
     from haradaer.gui.theme import TextButtonsStyle, apply_theme, current_theme

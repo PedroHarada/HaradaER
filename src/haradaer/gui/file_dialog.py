@@ -5,15 +5,22 @@ e nada daqui muda. Onde não oferece (por exemplo, com `QT_QPA_PLATFORMTHEME=qt5
 não carrega), aparece o diálogo do próprio Qt. Esse recebe:
 
 - os rótulos no idioma do programa, porque a tradução do Qt não traz "Look in" nem "Files of type";
-- ícones desenhados pelo HaradaER, com as cores do tema (COR-02), no lugar dos genéricos do Qt:
+- ícones desenhados pelo HaradaER, também nos botões da barra do diálogo (voltar, subir, nova
+  pasta, modos de lista),, com as cores do tema (COR-02), no lugar dos genéricos do Qt:
   a pasta para pastas e unidades, o modelo para arquivos `.xml`; os outros arquivos ficam sem ícone.
 """
 
 from __future__ import annotations
 
-from PySide6.QtCore import QFileInfo, QPointF, QRectF, Qt
+from PySide6.QtCore import QEvent, QFileInfo, QObject, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPalette, QPen, QPixmap
-from PySide6.QtWidgets import QApplication, QFileDialog, QFileIconProvider, QWidget
+from PySide6.QtWidgets import (
+    QApplication,
+    QFileDialog,
+    QFileIconProvider,
+    QToolButton,
+    QWidget,
+)
 
 from haradaer.i18n import _
 
@@ -96,6 +103,85 @@ class IconProvider(QFileIconProvider):
         return QIcon()
 
 
+def _glyph(desenho) -> QIcon:
+    """Ícone pequeno de traço, na cor do texto do tema, para os botões da barra do diálogo."""
+    contorno, fundo = _cores()
+    pix = QPixmap(ICON_PX, ICON_PX)
+    pix.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pix)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    caneta = QPen(contorno, 2.6)
+    caneta.setCapStyle(Qt.PenCapStyle.RoundCap)
+    caneta.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    p.setPen(caneta)
+    desenho(p, fundo)
+    p.end()
+    return QIcon(pix)
+
+
+def _seta(pontos):
+    def desenho(p: QPainter, _fundo) -> None:
+        (a, b, c), haste = pontos
+        p.drawPolyline([QPointF(*a), QPointF(*b), QPointF(*c)])
+        p.drawLine(QPointF(*haste[0]), QPointF(*haste[1]))
+
+    return desenho
+
+
+def _nova_pasta(p: QPainter, fundo) -> None:
+    p.setBrush(fundo)
+    p.drawPolygon(
+        [
+            QPointF(3, 9),
+            QPointF(11, 9),
+            QPointF(14, 12),
+            QPointF(25, 12),
+            QPointF(25, 26),
+            QPointF(3, 26),
+        ]
+    )
+    p.drawLine(QPointF(24, 2), QPointF(24, 12))
+    p.drawLine(QPointF(19, 7), QPointF(29, 7))
+
+
+def _lista(p: QPainter, _fundo) -> None:
+    for y in (8, 16, 24):
+        p.drawLine(QPointF(5, y), QPointF(27, y))
+
+
+def _detalhes(p: QPainter, _fundo) -> None:
+    for y in (8, 16, 24):
+        p.drawLine(QPointF(4, y), QPointF(15, y))
+        p.drawLine(QPointF(19, y), QPointF(28, y))
+
+
+# Os botões da barra do diálogo do Qt, pelo nome que o Qt dá a eles (ICO-04)
+TOOL_GLYPHS = {
+    "backButton": _seta((((15, 7), (6, 16), (15, 25)), ((6, 16), (27, 16)))),
+    "forwardButton": _seta((((17, 7), (26, 16), (17, 25)), ((26, 16), (5, 16)))),
+    "toParentButton": _seta((((7, 15), (16, 6), (25, 15)), ((16, 6), (16, 27)))),
+    "newFolderButton": _nova_pasta,
+    "listModeButton": _lista,
+    "detailModeButton": _detalhes,
+}
+
+
+class _ToolIcons(QObject):
+    """O Qt só cria os botões da barra quando o diálogo dele aparece: troca os ícones nessa hora."""
+
+    def eventFilter(self, objeto, evento) -> bool:  # noqa: N802 (nome do Qt)
+        if evento.type() == QEvent.Type.Show and isinstance(objeto, QFileDialog):
+            apply_tool_icons(objeto)
+        return False
+
+
+def apply_tool_icons(dialogo: QFileDialog) -> None:
+    for nome, desenho in TOOL_GLYPHS.items():
+        botao = dialogo.findChild(QToolButton, nome)
+        if botao is not None:
+            botao.setIcon(_glyph(desenho))
+
+
 def _dialog(
     pai: QWidget | None, titulo: str, pasta: str, filtros: str, salvar: bool
 ) -> QFileDialog:
@@ -114,6 +200,8 @@ def _dialog(
     dialogo.setLabelText(rotulos.FileType, _("Tipo:"))
     dialogo.setLabelText(rotulos.Accept, _("Salvar") if salvar else _("Abrir"))
     dialogo.setLabelText(rotulos.Reject, _("Cancelar"))
+    filtro = _ToolIcons(dialogo)
+    dialogo.installEventFilter(filtro)
     return dialogo
 
 

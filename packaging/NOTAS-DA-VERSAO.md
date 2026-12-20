@@ -38,6 +38,7 @@ inglês e em espanhol. Depois de aberto, o manual completo está em **Ajuda › 
   passam, mas o uso real ainda está começando: avise se algo estranho acontecer.
 - O pacote do macOS é gerado e testado no macOS 15. Ele deve abrir no macOS 14, mas isso não é
   mais conferido automaticamente.
+- **Novo na 1.7.6:** a barra do diálogo de abrir e salvar também usa os ícones do programa.
 - **Novo na 1.7.5:** o diálogo de abrir e salvar fica no idioma do programa, com os ícones dele;
   o menu Exibir vem antes de Organizar.
 - **Novo na 1.7.4:** os textos de apoio das Preferências ficam legíveis, e as janelas de
@@ -122,6 +123,7 @@ manual is in **Help › HaradaER Handbook** (F1).
   but real use is just starting: let us know if anything odd happens.
 - The macOS package is built and tested on macOS 15. It should open on macOS 14, but that is no
   longer checked automatically.
+- **New in 1.7.6:** the open and save dialog's toolbar also uses the program's icons.
 - **New in 1.7.5:** the open and save dialog uses the program's language and icons; the View
   menu comes before Arrange.
 - **New in 1.7.4:** help texts in Preferences are readable, and the Preferences and Shortcuts
